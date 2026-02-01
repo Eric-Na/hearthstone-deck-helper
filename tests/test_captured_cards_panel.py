@@ -250,7 +250,7 @@ class TestCapturedCardsPanelSignals:
         
         # Verify signal exists
         assert hasattr(panel, "card_selected")
-        assert isinstance(panel.card_selected, pyqtSignal.__class__)
+        assert hasattr(panel.card_selected, 'emit')
         
         mock_cards = [
             {"name": "Fireball", "quantity": 2, "page_number": 1},
