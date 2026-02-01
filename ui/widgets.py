@@ -42,6 +42,7 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSlider,
+    QTextBrowser,
     QVBoxLayout,
     QWidget,
     QGraphicsDropShadowEffect,
@@ -49,6 +50,7 @@ from PyQt6.QtWidgets import (
 
 from models.card import Card
 from models.deck import Deck
+from services.recommendation_formatter import RecommendationFormatter
 
 logger = logging.getLogger(__name__)
 
@@ -425,6 +427,51 @@ class DeckWidget(QWidget):
         
         main_layout.addWidget(self.mana_curve_container)
         
+        # === RECOMMENDATION EXPLANATION SECTION ===
+        self.explanation_container = QWidget()
+        self.explanation_container.setStyleSheet("""
+            QWidget {
+                background-color: rgba(18, 18, 28, 245);
+                border: 2px solid rgba(255, 0, 229, 0.3);
+                border-radius: 0px;
+                padding: 10px;
+            }
+        """)
+        explanation_layout = QVBoxLayout(self.explanation_container)
+        
+        explanation_title = QLabel("WHY THIS DECK?")
+        explanation_title.setStyleSheet("""
+            QLabel {
+                color: rgba(255, 0, 229, 255);
+                font-family: 'Consolas', 'Courier New', monospace;
+                font-size: 12px;
+                font-weight: bold;
+                letter-spacing: 2px;
+                background-color: transparent;
+                border: none;
+            }
+        """)
+        explanation_layout.addWidget(explanation_title)
+        
+        # QTextBrowser for markdown rendering
+        self.explanation_text = QTextBrowser()
+        self.explanation_text.setOpenExternalLinks(False)
+        self.explanation_text.setFixedHeight(150)
+        self.explanation_text.setStyleSheet("""
+            QTextBrowser {
+                background-color: rgba(25, 25, 38, 255);
+                color: rgba(220, 220, 235, 255);
+                font-family: 'Consolas', 'Courier New', monospace;
+                font-size: 11px;
+                border: 1px solid rgba(0, 240, 255, 0.2);
+                border-radius: 0px;
+                padding: 8px;
+            }
+        """)
+        explanation_layout.addWidget(self.explanation_text)
+        
+        main_layout.addWidget(self.explanation_container)
+        
         # === CARD GRID SECTION ===
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)
@@ -677,6 +724,9 @@ class DeckWidget(QWidget):
             # Create mana curve
             self.create_mana_curve()
             
+            # Render markdown explanation
+            self.render_explanation()
+            
         except Exception as e:
             logger.error(f"Failed to load deck cards: {e}")
             self.show_error_message(f"Error loading deck: {str(e)}")
@@ -801,6 +851,23 @@ class DeckWidget(QWidget):
                 border: 2px solid rgba(255, 230, 0, 255);
             }
         """)
+        
+    def render_explanation(self) -> None:
+        """Render markdown explanation for the deck recommendation."""
+        try:
+            formatter = RecommendationFormatter()
+            markdown_text = formatter.format_recommendation(self.deck_data)
+            
+            try:
+                self.explanation_text.setMarkdown(markdown_text)
+                logger.info("Markdown rendered successfully with setMarkdown()")
+            except (AttributeError, Exception) as e:
+                logger.warning(f"setMarkdown() failed: {e}, falling back to setPlainText()")
+                self.explanation_text.setPlainText(markdown_text)
+                
+        except Exception as e:
+            logger.error(f"Failed to render explanation: {e}")
+            self.explanation_text.setPlainText("Unable to load recommendation details.")
         
     def update_deck(self, new_deck_data: Dict[str, Any]) -> None:
         """
