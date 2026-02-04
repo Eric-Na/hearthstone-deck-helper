@@ -373,6 +373,7 @@ class HearthstoneDeckHelper(QApplication):
         self.scraper: Optional[HSReplayScraper] = None
         self.deck_analyzer: Optional[DeckAnalyzer] = None
         self.ocr_engine: Optional[OCREngine] = None
+        self.gemini_analyzer = None
         
         # UI components
         self.overlay: Optional[OverlayWindow] = None
@@ -442,6 +443,25 @@ class HearthstoneDeckHelper(QApplication):
                 template_dir=str(CARDS_DIR / "thumbnails")
             )
             logger.info("OCR engine initialized")
+            
+            # Step 6b: Initialize Gemini Analyzer (optional)
+            try:
+                from services.gemini_analyzer import GeminiAnalyzer
+                self.gemini_analyzer = GeminiAnalyzer()
+                logger.info("Gemini analyzer initialized")
+            except Exception as e:
+                logger.error(f"Gemini analyzer initialization failed: {e}")
+                import traceback
+                logger.error(traceback.format_exc())
+                self.gemini_analyzer = None
+                
+                # Show non-blocking warning
+                error_msg = f"Gemini AI 초기화 실패:\n{e}\n\nAI 분석 기능을 사용할 수 없습니다.\n로그를 확인하세요."
+                from PyQt6.QtCore import QTimer
+                QTimer.singleShot(2000, lambda: self._show_error_dialog(
+                    "AI 기능 비활성화", 
+                    error_msg
+                ))
             
             # Step 7: Create Overlay Window
             logger.info("Creating overlay window...")
@@ -526,7 +546,547 @@ class HearthstoneDeckHelper(QApplication):
             self.quit
         )
         
+        # RecommendationPanel → App connections
+        if self.recommendation_panel:
+            self.recommendation_panel.refresh_requested.connect(
+                self._load_recommendations
+            )
+        
+        # CapturedCardsPanel → App connections
+        if self.captured_cards_panel:
+            self.captured_cards_panel.scan_start_requested.connect(
+                self._start_scanning
+            )
+            self.captured_cards_panel.scan_stop_requested.connect(
+                self._stop_scanning
+            )
+            self.captured_cards_panel.scan_manual_requested.connect(
+                self._capture_screenshot
+            )
+            self.captured_cards_panel.file_load_requested.connect(
+                self._load_image_file
+            )
+            self.captured_cards_panel.history_requested.connect(
+                self._load_history
+            )
+            self.captured_cards_panel.image_remove_requested.connect(
+                self._remove_captured_image
+            )
+            self.captured_cards_panel.analyze_requested.connect(
+                lambda prompt: self._analyze_collection(prompt)
+            )
+            
+        # Thread-safe signals from Overlay
+        if self.overlay:
+            self.overlay.analysis_finished.connect(
+                self._display_ai_recommendation
+            )
+            self.overlay.analysis_failed.connect(
+                self._handle_analysis_failure
+            )
+        
         logger.info("Signal connections established")
+        
+    def _handle_analysis_failure(self, error_message: str) -> None:
+        """Handle analysis failure on main thread."""
+        logger.error(f"Analysis failed: {error_message}")
+        if self.overlay:
+            self.overlay.update_status(f"분석 실패: {error_message}", True)
+        if self.captured_cards_panel:
+            self.captured_cards_panel.set_analyzing_state(False)
+    
+    def _load_recommendations(self) -> None:
+        """Fetch meta decks in background thread and load recommendations."""
+        if not self.scraper or not self.recommendation_panel:
+            logger.warning("Cannot load recommendations: missing components")
+            return
+        
+        import threading
+        from PyQt6.QtCore import QTimer
+        
+        scraper = self.scraper
+        panel = self.recommendation_panel
+        
+        def fetch_and_load():
+            try:
+                logger.info("Fetching meta decks from HSReplay...")
+                meta_decks = scraper.get_meta_decks()
+                logger.info(f"Fetched {len(meta_decks)} meta decks")
+                QTimer.singleShot(0, lambda: panel.load_recommendations(meta_decks))
+            except Exception as e:
+                logger.exception("Failed to load recommendations")
+                QTimer.singleShot(0, lambda: panel.show_error_state(str(e)))
+        
+        thread = threading.Thread(target=fetch_and_load, daemon=True)
+        thread.start()
+    
+    def _start_scanning(self) -> None:
+        """Start continuous auto-scanning."""
+        if not hasattr(self, '_scan_timer'):
+            from PyQt6.QtCore import QTimer
+            self._scan_timer = QTimer()
+            self._scan_timer.timeout.connect(self._auto_capture_check)
+        
+        if not hasattr(self, '_captured_screenshots'):
+            self._captured_screenshots = []
+            screenshots_dir = DATA_DIR / "screenshots"
+            screenshots_dir.mkdir(parents=True, exist_ok=True)
+            for old_file in screenshots_dir.glob("*.png"):
+                old_file.unlink()
+        
+        logger.info("Starting auto-scanning...")
+        if self.overlay:
+            self.overlay.update_status("자동 스캔 중... (페이지를 넘겨주세요)", False)
+        
+        # Immediate capture of current screen
+        self._auto_capture_check()
+        self._scan_timer.start(1000)  # Check every 1 second
+    
+    def _stop_scanning(self) -> None:
+        """Stop continuous auto-scanning."""
+        if hasattr(self, '_scan_timer'):
+            self._scan_timer.stop()
+        
+        count = len(self._captured_screenshots) if hasattr(self, '_captured_screenshots') else 0
+        logger.info(f"Auto-scanning stopped. Captured {count} screenshots.")
+        
+        if self.overlay:
+            self.overlay.update_status(f"스캔 중지됨: 총 {count}장", False)
+            
+    def _load_history(self) -> None:
+        """Show history dialog and load selected result."""
+        if not self.captured_cards_panel:
+            return
+            
+        from ui.widgets import HistoryDialog
+        dialog = HistoryDialog(self.captured_cards_panel)
+        if dialog.exec():
+            # Load selected file
+            path = dialog.selected_file
+            if path:
+                self._load_analysis_result(path)
+
+    def _load_analysis_result(self, path: str) -> None:
+        """Load and display analysis result from JSON."""
+        try:
+            import json
+            from pathlib import Path
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            
+            # Load recommendation
+            rec = data.get("recommendation")
+            if rec:
+                self._display_ai_recommendation(rec)
+                
+                if self.overlay:
+                    filename = Path(path).name
+                    self.overlay.update_status(f"기록 불러옴: {filename}", False)
+            else:
+                logger.warning(f"No recommendation in file: {path}")
+                
+        except Exception as e:
+            logger.error(f"Failed to load history: {e}")
+            if self.overlay:
+                self.overlay.update_status(f"기록 로드 실패: {e}", True)
+
+    def _load_image_file(self) -> None:
+        """Load image files from disk."""
+        if not hasattr(self, '_captured_screenshots'):
+            self._captured_screenshots = []
+            
+        from PyQt6.QtWidgets import QFileDialog
+        
+        # Set initial directory to screenshots folder
+        initial_dir = DATA_DIR / "screenshots"
+        initial_dir.mkdir(parents=True, exist_ok=True)
+        
+        # Use QFileDialog with DontUseNativeDialog to prevent crash on Windows
+        # when returning focus to the frameless overlay window
+        file_paths, _ = QFileDialog.getOpenFileNames(
+            self.captured_cards_panel,
+            "이미지 불러오기",
+            str(initial_dir),
+            "Images (*.png *.jpg *.jpeg *.bmp)",
+            options=QFileDialog.Option.DontUseNativeDialog
+        )
+        
+        if not file_paths:
+            return
+            
+        from shutil import copy2
+        screenshots_dir = DATA_DIR / "screenshots"
+        
+        added_count = 0
+        for path in file_paths:
+            try:
+                src_path = Path(path)
+                
+                # Check if file is already in screenshots dir to avoid overwriting or duplication logic
+                # If it's already in the target dir, just use it directly
+                if src_path.parent.resolve() == screenshots_dir.resolve():
+                    dst_path = src_path
+                else:
+                    # Copy external file
+                    count = len(self._captured_screenshots) + 1
+                    dst_path = screenshots_dir / f"loaded_{count:03d}_{src_path.name}"
+                    copy2(src_path, dst_path)
+                
+                # Check if already in list to prevent duplicates
+                if str(dst_path) not in self._captured_screenshots:
+                    self._captured_screenshots.append(str(dst_path))
+                    count_idx = len(self._captured_screenshots) # 1-based index for UI
+                    
+                    if self.captured_cards_panel:
+                        self.captured_cards_panel.add_screenshot_thumbnail(str(dst_path), count_idx)
+                    
+                    added_count += 1
+                    logger.info(f"Loaded image: {dst_path}")
+                else:
+                    logger.info(f"Skipped duplicate image: {dst_path}")
+                    
+            except Exception as e:
+                logger.error(f"Failed to load image {path}: {e}")
+        
+        if self.captured_cards_panel:
+            self.captured_cards_panel.update_capture_count(len(self._captured_screenshots))
+            
+        if self.overlay:
+            self.overlay.update_status(f"{added_count}장 불러옴 (총 {len(self._captured_screenshots)}장)", False)
+
+    def _remove_captured_image(self, index: int) -> None:
+        """Remove a captured screenshot from memory and disk."""
+        if not hasattr(self, '_captured_screenshots') or not self._captured_screenshots:
+            return
+            
+        # Convert 1-based index to 0-based
+        list_idx = index - 1
+        
+        if 0 <= list_idx < len(self._captured_screenshots):
+            path = self._captured_screenshots[list_idx]
+            
+            # Remove file if it exists
+            if path and Path(path).exists():
+                try:
+                    Path(path).unlink()
+                    logger.info(f"Removed screenshot: {path}")
+                except Exception as e:
+                    logger.error(f"Failed to delete file {path}: {e}")
+            
+            # Remove from list
+            self._captured_screenshots.pop(list_idx)
+            
+            # Refresh UI (rebuild list to keep indices correct)
+            # This is a bit heavy but safe. For a better UX, we'd remove just the widget.
+            # But currently `CapturedCardsPanel` handles indices in the label.
+            # For simplicity, we'll reload the thumbnails.
+            # But wait, CapturedCardsPanel.add_screenshot_thumbnail just adds to layout.
+            # We need to clear and re-add to fix indices.
+            
+            # Reset UI
+            if self.captured_cards_panel:
+                # Clear all widgets in scroll area
+                layout = self.captured_cards_panel.card_layout
+                while layout.count() > 0:
+                    item = layout.takeAt(0)
+                    if item.widget():
+                        item.widget().deleteLater()
+                
+                # Add stretch back - Removed because QGridLayout doesn't support it directly
+                # and alignment is handled by setAlignment(AlignTop) in widgets.py
+                # layout.addStretch()
+                
+                # Re-add all images
+                for i, img_path in enumerate(self._captured_screenshots, start=1):
+                    self.captured_cards_panel.add_screenshot_thumbnail(img_path, i)
+                
+                # Update count
+                self.captured_cards_panel.update_capture_count(len(self._captured_screenshots))
+                
+            if self.overlay:
+                self.overlay.update_status(f"이미지 삭제됨 (남은 수: {len(self._captured_screenshots)}장)", False)
+
+    def _auto_capture_check(self) -> None:
+        """Capture screen and save if PAGE NUMBER area changed."""
+        # Cooldown check: Don't capture more than once every 2 seconds
+        import time
+        if hasattr(self, '_last_capture_time') and time.time() - self._last_capture_time < 2.0:
+            return
+
+        screenshot_img = None
+        for window_name in ["하스스톤", "Hearthstone"]:
+            screenshot_img = screenshot.capture_window(window_name)
+            if screenshot_img is not None:
+                break
+        
+        if screenshot_img is None:
+            return
+        
+        # Crop to page number area (bottom center)
+        # Width: 35% to 65%
+        # Height: 80% to 90%
+        w, h = screenshot_img.size
+        left = int(w * 0.35)
+        top = int(h * 0.80)
+        right = int(w * 0.65)
+        bottom = int(h * 0.90)
+        
+        page_area = screenshot_img.crop((left, top, right, bottom)).convert("L")
+        
+        if not hasattr(self, '_last_page_area'):
+            self._last_page_area = page_area
+            self._save_captured_image(screenshot_img)
+            self._last_capture_time = time.time()
+            return
+            
+        # Compare with last page area using ImageChops.difference
+        from PIL import ImageChops
+        diff = ImageChops.difference(page_area, self._last_page_area)
+        
+        # Get bounding box of non-zero difference
+        bbox = diff.getbbox()
+        
+        if bbox:
+            # Check number of changed pixels
+            # Threshold increased to avoid noise/animation triggers
+            
+            # Binarize difference image (any difference > 15 becomes 255)
+            # Increased threshold from 10 to 15 to ignore minor compression artifacts
+            diff = diff.point(lambda p: 255 if p > 15 else 0)
+            
+            # Count white pixels
+            histogram = diff.histogram()
+            changed_pixels = histogram[255]
+            
+            # Increased pixel count threshold from 20 to 100
+            # Page number change involves at least 100+ pixels changing
+            if changed_pixels > 100: 
+                logger.info(f"Page change detected (Changed Pixels: {changed_pixels}) - Capturing")
+                self._last_page_area = page_area
+                self._save_captured_image(screenshot_img)
+                self._last_capture_time = time.time()
+            else:
+                # Minor noise
+                pass
+        else:
+            # Exactly same
+            pass
+        
+    def _save_captured_image(self, image) -> None:
+        """Save captured image to disk and update UI."""
+        screenshots_dir = DATA_DIR / "screenshots"
+        screenshots_dir.mkdir(parents=True, exist_ok=True)
+        
+        count = len(self._captured_screenshots) + 1
+        screenshot_path = screenshots_dir / f"capture_{count:03d}.png"
+        screenshot.save_screenshot(image, str(screenshot_path))
+        
+        self._captured_screenshots.append(str(screenshot_path))
+        
+        logger.info(f"Auto-captured screenshot {count}: {screenshot_path}")
+        
+        if self.captured_cards_panel:
+            self.captured_cards_panel.update_capture_count(count)
+            self.captured_cards_panel.add_screenshot_thumbnail(str(screenshot_path), count)
+        
+        if self.overlay:
+            self.overlay.update_status(f"자동 캡처됨: 총 {count}장", False)
+
+    def _on_scan_requested(self) -> None:
+        """Handle single manual scan request (Legacy, kept for signal compatibility)."""
+        self._capture_screenshot()
+    
+    def _capture_screenshot(self) -> None:
+        """Capture a single screenshot (Manual mode)."""
+        if not hasattr(self, '_captured_screenshots'):
+            self._captured_screenshots = []
+            # Clean up old screenshots on first capture
+            screenshots_dir = DATA_DIR / "screenshots"
+            screenshots_dir.mkdir(parents=True, exist_ok=True)
+            for old_file in screenshots_dir.glob("*.png"):
+                old_file.unlink()
+        
+        screenshot_img = None
+        for window_name in ["하스스톤", "Hearthstone"]:
+            screenshot_img = screenshot.capture_window(window_name)
+            if screenshot_img is not None:
+                break
+        
+        if screenshot_img is None:
+            logger.warning("Failed to capture Hearthstone window")
+            if self.overlay:
+                self.overlay.update_status("하스스톤 창을 찾을 수 없음", True)
+            return
+        
+        import hashlib
+        img_hash = hashlib.md5(screenshot_img.tobytes()).hexdigest()[:8]
+        
+        # Check for duplicates
+        if hasattr(self, '_last_screenshot_hash') and self._last_screenshot_hash == img_hash:
+            if self.overlay:
+                self.overlay.update_status("중복된 이미지입니다 (페이지를 넘겨주세요)", True)
+            return
+        self._last_screenshot_hash = img_hash
+        
+        screenshots_dir = DATA_DIR / "screenshots"
+        screenshot_path = screenshots_dir / f"capture_{len(self._captured_screenshots):03d}.png"
+        screenshot.save_screenshot(screenshot_img, str(screenshot_path))
+        
+        self._captured_screenshots.append(str(screenshot_path))
+        count = len(self._captured_screenshots)
+        
+        logger.info(f"Screenshot {count} saved: {screenshot_path}")
+        
+        if self.captured_cards_panel:
+            self.captured_cards_panel.update_capture_count(count)
+            self.captured_cards_panel.add_screenshot_thumbnail(str(screenshot_path), count)
+        
+        if self.overlay:
+            self.overlay.update_status(f"캡처됨: 총 {count}장", False)
+    
+    def _analyze_collection(self, user_prompt: str = "") -> None:
+        if not hasattr(self, '_captured_screenshots') or not self._captured_screenshots:
+            logger.warning("No screenshots to analyze")
+            if self.overlay:
+                self.overlay.update_status("분석할 스크린샷 없음", True)
+            return
+        
+        if not self.gemini_analyzer:
+            logger.warning("Gemini analyzer not available")
+            if self.overlay:
+                self.overlay.update_status("AI 분석기 없음", True)
+            return
+        
+        if self.captured_cards_panel:
+            self.captured_cards_panel.set_analyzing_state(True)
+            
+        if self.overlay:
+            status_msg = "AI 분석 요청 중..."
+            if user_prompt:
+                status_msg = f"AI 분석 요청 중... (프롬프트: {user_prompt[:30]}...)" if len(user_prompt) > 30 else f"AI 분석 요청 중... (프롬프트: {user_prompt})"
+            self.overlay.update_status(status_msg, False)
+        
+        import threading
+        
+        screenshots = self._captured_screenshots.copy()
+        gemini = self.gemini_analyzer
+        panel = self.captured_cards_panel
+        rec_panel = self.recommendation_panel
+        overlay = self.overlay
+        prompt = user_prompt
+        
+        def analyze():
+            try:
+                logger.info(f"Analyzing {len(screenshots)} screenshots with Gemini... (prompt: {prompt})")
+                if overlay:
+                    from PyQt6.QtCore import QTimer
+                    QTimer.singleShot(0, lambda: overlay.update_status(f"AI 분석 진행 중... (이미지 {len(screenshots)}장)", False))
+                
+                result = gemini.analyze_multiple_images(screenshots, user_prompt=prompt)
+                logger.info(f"Gemini analysis result: {result}")
+                
+                detected = result.get("detected_cards", [])
+                
+                # Prepare recommendation data
+                rec = result.get("recommended_deck")
+                if rec:
+                    logger.info(f"Recommended deck: {rec.get('name')} ({rec.get('class')})")
+                    
+                    core_cards = rec.get("core_cards", [])
+                    if core_cards and isinstance(core_cards[0], dict):
+                        core_cards_list = [c.get("name") for c in core_cards]
+                        core_cards_with_reason = core_cards
+                    else:
+                        core_cards_list = core_cards
+                        core_cards_with_reason = [{"name": c, "reason": ""} for c in core_cards]
+                    
+                    deck_list = rec.get("deck_list", [])
+                    missing_from_deck = [c for c in deck_list if not c.get("owned", True)]
+                    
+                    ai_recommendation = {
+                        "deck_name": f"AI 추천: {rec.get('name', '추천 덱')}",
+                        "class": rec.get("class", "Unknown"),
+                        "archetype": rec.get("archetype", ""),
+                        "win_rate": 0.0,
+                        "coverage": 1.0,
+                        "missing_cards": [{"card": {"name": c.get("name")}, "quantity_needed": c.get("count", 1), "rarity": "Unknown", "dust_cost": 0} for c in missing_from_deck],
+                        "total_dust_cost": 0,
+                        "strategy": rec.get("strategy", ""),
+                        "core_cards": core_cards_list if core_cards else [],
+                        "core_cards_with_reason": core_cards_with_reason if core_cards else [],
+                        "recommendation_reason": rec.get("recommendation_reason", ""),
+                        "detected_cards": detected,
+                        "analysis_summary": result.get("analysis_summary", ""),
+                        "total_unique_cards": result.get("total_unique_cards", len(detected)),
+                        "deck_list": deck_list,
+                        "deck_total_cards": rec.get("total_cards", 30),
+                        "deck_owned_count": rec.get("owned_cards_count", 0),
+                        "deck_missing_count": rec.get("missing_cards_count", 0),
+                    }
+                    
+                    # Save analysis result to JSON
+                    try:
+                        import json
+                        from datetime import datetime
+                        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                        save_dir = DATA_DIR / "scans"
+                        save_dir.mkdir(parents=True, exist_ok=True)
+                        save_path = save_dir / f"analysis_{timestamp}.json"
+                        
+                        save_data = {
+                            "timestamp": timestamp,
+                            "detected_cards": detected,
+                            "gemini_raw_result": result,
+                            "recommendation": ai_recommendation
+                        }
+                        
+                        with open(save_path, "w", encoding="utf-8") as f:
+                            json.dump(save_data, f, ensure_ascii=False, indent=2)
+                        
+                        logger.info(f"Analysis result saved to: {save_path}")
+                    except Exception as e:
+                        logger.error(f"Failed to save analysis result: {e}")
+                    
+                    # Emit signal to update UI in main thread
+                    if overlay:
+                        overlay.analysis_finished.emit(ai_recommendation)
+                else:
+                    if overlay:
+                        overlay.analysis_failed.emit("추천 덱 정보가 없습니다.")
+                    
+            except Exception as e:
+                logger.exception("Collection analysis failed")
+                if overlay:
+                    overlay.analysis_failed.emit(str(e))
+            finally:
+                # Ensure UI is restored
+                if panel:
+                    from PyQt6.QtCore import QTimer
+                    QTimer.singleShot(0, lambda: panel.set_analyzing_state(False))
+        
+        thread = threading.Thread(target=analyze, daemon=True)
+        thread.start()
+    
+    def _display_ai_recommendation(self, recommendation: dict) -> None:
+        """Display AI-generated deck recommendation in the UI."""
+        try:
+            if not self.recommendation_panel:
+                logger.warning("Recommendation panel missing")
+                return
+            
+            logger.info("Updating recommendation panel UI...")
+            self.recommendation_panel.recommendations = [recommendation]
+            self.recommendation_panel.display_recommendations()
+            
+            if self.overlay:
+                self.overlay.switch_panel(0)
+            
+            logger.info(f"Displayed AI recommendation: {recommendation.get('deck_name')}")
+            
+        except Exception as e:
+            logger.exception(f"Failed to display recommendation: {e}")
+            if self.overlay:
+                self.overlay.update_status(f"결과 표시 실패: {e}", True)
     
     def run(self) -> int:
         """
@@ -549,6 +1109,10 @@ class HearthstoneDeckHelper(QApplication):
             if self.hotkey_manager:
                 self.hotkey_manager.start()
                 logger.info("Hotkey listener started")
+            
+            # Defer initial recommendations load (non-blocking)
+            # from PyQt6.QtCore import QTimer
+            # QTimer.singleShot(100, self._load_recommendations)
             
             # Enter Qt event loop
             return self.exec()

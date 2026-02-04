@@ -34,19 +34,42 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import (
     QApplication,
-    QComboBox,
-    QFrame,
-    QGridLayout,
+    QWidget,
+    QVBoxLayout,
     QHBoxLayout,
     QLabel,
+    QFrame,
+    QGridLayout,
     QPushButton,
     QScrollArea,
+    QComboBox,
     QSlider,
-    QTextBrowser,
-    QVBoxLayout,
-    QWidget,
     QGraphicsDropShadowEffect,
+    QSizePolicy,
+    QDialog,
+    QListWidget,
+    QListWidgetItem,
+    QTextEdit,
+    QTextBrowser,
 )
+from PyQt6.QtCore import (
+    Qt,
+    pyqtSignal,
+    QSize,
+    QTimer,
+    QPropertyAnimation,
+    QEasingCurve,
+)
+from PyQt6.QtGui import (
+    QColor,
+    QPainter,
+    QBrush,
+    QPen,
+    QLinearGradient,
+    QIcon,
+    QPixmap,
+)
+from datetime import datetime
 
 from models.card import Card
 from models.deck import Deck
@@ -439,12 +462,12 @@ class DeckWidget(QWidget):
         """)
         explanation_layout = QVBoxLayout(self.explanation_container)
         
-        explanation_title = QLabel("WHY THIS DECK?")
+        explanation_title = QLabel("AI 분석 보고서")
         explanation_title.setStyleSheet("""
             QLabel {
                 color: rgba(255, 0, 229, 255);
                 font-family: 'Consolas', 'Courier New', monospace;
-                font-size: 12px;
+                font-size: 14px;
                 font-weight: bold;
                 letter-spacing: 2px;
                 background-color: transparent;
@@ -453,20 +476,27 @@ class DeckWidget(QWidget):
         """)
         explanation_layout.addWidget(explanation_title)
         
-        # QTextBrowser for markdown rendering
         self.explanation_text = QTextBrowser()
         self.explanation_text.setOpenExternalLinks(False)
-        self.explanation_text.setFixedHeight(150)
+        self.explanation_text.setMinimumHeight(300)
         self.explanation_text.setStyleSheet("""
             QTextBrowser {
                 background-color: rgba(25, 25, 38, 255);
                 color: rgba(220, 220, 235, 255);
                 font-family: 'Consolas', 'Courier New', monospace;
-                font-size: 11px;
+                font-size: 12px;
+                line-height: 1.5;
                 border: 1px solid rgba(0, 240, 255, 0.2);
                 border-radius: 0px;
-                padding: 8px;
+                padding: 12px;
             }
+            QTextBrowser h1 { color: rgba(0, 240, 255, 255); font-size: 18px; margin-bottom: 8px; }
+            QTextBrowser h2 { color: rgba(255, 0, 229, 255); font-size: 14px; margin-top: 12px; margin-bottom: 6px; }
+            QTextBrowser table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+            QTextBrowser th, QTextBrowser td { border: 1px solid rgba(100, 100, 120, 255); padding: 4px 8px; text-align: left; }
+            QTextBrowser th { background-color: rgba(40, 40, 55, 255); color: rgba(0, 240, 255, 255); }
+            QTextBrowser strong { color: rgba(255, 230, 0, 255); }
+            QTextBrowser hr { border: 1px solid rgba(0, 240, 255, 0.3); margin: 12px 0; }
         """)
         explanation_layout.addWidget(self.explanation_text)
         
@@ -1317,212 +1347,92 @@ class DeckRecommendationCard(QWidget):
             DeckRecommendationCard {
                 background: qlineargradient(
                     x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(18, 18, 28, 245),
-                    stop:1 rgba(25, 25, 38, 245)
+                    stop:0 rgba(25, 25, 35, 245),
+                    stop:1 rgba(30, 30, 40, 245)
                 );
-                border: 2px solid rgba(0, 240, 255, 0.4);
-                border-radius: 0px;
+                border: 1px solid rgba(0, 240, 255, 0.3);
+                border-radius: 4px;
             }
         """)
         
         main_layout = QHBoxLayout(self)
-        main_layout.setContentsMargins(12, 12, 12, 12)
-        main_layout.setSpacing(12)
+        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setSpacing(10)
         
-        # Left section: Rank badge + Coverage
-        left_section = QVBoxLayout()
-        left_section.setSpacing(8)
-        
-        # Rank badge
+        # 1. Rank Badge (Left)
         self.rank_badge = RankBadgeWidget(self.rank, self)
-        left_section.addWidget(self.rank_badge, alignment=Qt.AlignmentFlag.AlignCenter)
+        main_layout.addWidget(self.rank_badge)
         
-        # Coverage indicator
-        coverage = self.recommendation.get("coverage", 0.0)
-        self.coverage_widget = CircularProgressWidget(coverage, self)
-        left_section.addWidget(self.coverage_widget, alignment=Qt.AlignmentFlag.AlignCenter)
+        # 2. Deck Info (Center - Expanded)
+        info_layout = QVBoxLayout()
+        info_layout.setSpacing(4)
+        info_layout.setContentsMargins(0, 0, 0, 0)
         
-        # "Coverage" label
-        coverage_label = QLabel("Coverage")
-        coverage_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        coverage_label.setStyleSheet("""
-            QLabel {
-                color: rgba(184, 184, 208, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
-                font-size: 8px;
-                letter-spacing: 1px;
-            }
-        """)
-        left_section.addWidget(coverage_label)
-        left_section.addStretch()
-        
-        main_layout.addLayout(left_section)
-        
-        # Center section: Deck info + Win rate
-        center_section = QVBoxLayout()
-        center_section.setSpacing(8)
-        
-        # Deck name
+        # Deck Name
         deck_name = self.recommendation.get("deck_name", "Unknown Deck")
-        name_label = QLabel(deck_name[:30])  # Truncate long names
+        name_label = QLabel(deck_name)
+        name_label.setWordWrap(True)
         name_label.setStyleSheet("""
-            QLabel {
-                color: rgba(0, 240, 255, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
-                font-size: 13px;
-                font-weight: bold;
-                letter-spacing: 1px;
-            }
+            color: #00f0ff;
+            font-family: 'Consolas', sans-serif;
+            font-size: 14px;
+            font-weight: bold;
         """)
-        center_section.addWidget(name_label)
+        info_layout.addWidget(name_label)
         
-        # Class badge
+        # Details Row (Class | Dust | Missing)
+        details_layout = QHBoxLayout()
+        details_layout.setSpacing(10)
+        
+        # Class
         deck_class = self.recommendation.get("class", "Neutral")
-        class_label = QLabel(f"[{deck_class.upper()}]")
-        class_label.setStyleSheet("""
-            QLabel {
-                color: rgba(255, 0, 229, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
-                font-size: 10px;
-                font-weight: bold;
-                letter-spacing: 2px;
-            }
-        """)
-        center_section.addWidget(class_label)
+        class_label = QLabel(deck_class)
+        class_label.setStyleSheet("color: #cccccc; font-size: 11px;")
+        details_layout.addWidget(class_label)
         
-        # Win rate bar
-        win_rate = self.recommendation.get("win_rate", 0.0)
-        win_rate_container = QWidget()
-        win_rate_layout = QVBoxLayout(win_rate_container)
-        win_rate_layout.setContentsMargins(0, 4, 0, 0)
-        win_rate_layout.setSpacing(4)
+        # Dust
+        dust = self.recommendation.get("total_dust_cost", 0)
+        dust_label = QLabel(f"{dust:,} 가루")
+        dust_label.setStyleSheet("color: #00aaff; font-size: 11px;")
+        details_layout.addWidget(dust_label)
         
-        win_rate_label = QLabel(f"Win Rate: {win_rate:.1f}%")
-        win_rate_label.setStyleSheet("""
-            QLabel {
-                color: rgba(184, 184, 208, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
-                font-size: 9px;
-            }
-        """)
-        win_rate_layout.addWidget(win_rate_label)
+        # Missing
+        missing = len(self.recommendation.get("missing_cards", []))
+        missing_label = QLabel(f"{missing}장 부족")
+        missing_label.setStyleSheet("color: #ff5555; font-size: 11px;")
+        details_layout.addWidget(missing_label)
         
-        # Progress bar (custom painted)
-        self.win_rate_bar = QWidget()
-        self.win_rate_bar.setFixedHeight(12)
-        self.win_rate_bar.setMinimumWidth(200)
-        win_rate_layout.addWidget(self.win_rate_bar)
+        details_layout.addStretch()
+        info_layout.addLayout(details_layout)
         
-        center_section.addWidget(win_rate_container)
+        main_layout.addLayout(info_layout, 1) # Give all space to info
         
-        # Missing cards info
-        missing_count = len(self.recommendation.get("missing_cards", []))
-        dust_cost = self.recommendation.get("total_dust_cost", 0)
-        
-        info_layout = QHBoxLayout()
-        info_layout.setSpacing(12)
-        
-        missing_label = QLabel(f"{missing_count} cards missing")
-        missing_label.setStyleSheet("""
-            QLabel {
-                color: rgba(255, 150, 0, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
-                font-size: 10px;
-                font-weight: bold;
-            }
-        """)
-        info_layout.addWidget(missing_label)
-        
-        dust_label = QLabel(f"{dust_cost:,}💎")
-        dust_label.setStyleSheet("""
-            QLabel {
-                color: rgba(255, 230, 0, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
-                font-size: 10px;
-                font-weight: bold;
-            }
-        """)
-        info_layout.addWidget(dust_label)
-        info_layout.addStretch()
-        
-        center_section.addLayout(info_layout)
-        center_section.addStretch()
-        
-        main_layout.addLayout(center_section, 1)
-        
-        # Right section: View Details button
-        right_section = QVBoxLayout()
-        right_section.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        
-        view_button = QPushButton("VIEW\nDETAILS")
-        view_button.setFixedSize(80, 60)
-        view_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        view_button.setStyleSheet("""
+        # 3. Action Button (Right)
+        view_btn = QPushButton("상세")
+        view_btn.setFixedSize(50, 30)
+        view_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        view_btn.setStyleSheet("""
             QPushButton {
-                background-color: rgba(0, 240, 255, 255);
-                color: rgba(8, 8, 14, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
-                font-size: 10px;
+                background-color: rgba(0, 240, 255, 0.2);
+                border: 1px solid rgba(0, 240, 255, 0.5);
+                color: #00f0ff;
+                border-radius: 4px;
                 font-weight: bold;
-                letter-spacing: 1px;
-                border: 2px solid rgba(0, 240, 255, 255);
-                border-radius: 0px;
             }
             QPushButton:hover {
-                background-color: rgba(255, 0, 229, 255);
-                border: 2px solid rgba(255, 0, 229, 255);
-                color: #FFFFFF;
-            }
-            QPushButton:pressed {
-                background-color: rgba(255, 230, 0, 255);
-                border: 2px solid rgba(255, 230, 0, 255);
+                background-color: rgba(0, 240, 255, 0.4);
+                color: white;
             }
         """)
-        view_button.clicked.connect(lambda: self.view_details.emit(self.recommendation))
-        right_section.addWidget(view_button)
-        
-        main_layout.addLayout(right_section)
+        view_btn.clicked.connect(lambda: self.view_details.emit(self.recommendation))
+        main_layout.addWidget(view_btn)
         
         # Add glow effect
         self.glow_effect = QGraphicsDropShadowEffect(self)
         self.glow_effect.setBlurRadius(0)
-        self.glow_effect.setColor(QColor(0, 240, 255, 150))
+        self.glow_effect.setColor(QColor(0, 240, 255, 100))
         self.glow_effect.setOffset(0, 0)
         self.setGraphicsEffect(self.glow_effect)
-        
-        # Start coverage animation after a short delay
-        QTimer.singleShot(100 * self.rank, self.coverage_widget.start_animation)
-        
-    def paintEvent(self, event) -> None:
-        """Custom paint for win rate bar."""
-        super().paintEvent(event)
-        
-        # Paint win rate bar
-        painter = QPainter(self.win_rate_bar)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        
-        width = self.win_rate_bar.width()
-        height = self.win_rate_bar.height()
-        win_rate = self.recommendation.get("win_rate", 0.0)
-        
-        # Background bar
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QBrush(QColor(40, 40, 55)))
-        painter.drawRect(0, 0, width, height)
-        
-        # Progress bar (green if >= 50%, red otherwise)
-        progress_width = int(width * (win_rate / 100.0))
-        if win_rate >= 50:
-            gradient = QLinearGradient(0, 0, progress_width, 0)
-            gradient.setColorAt(0, QColor(0, 200, 100))
-            gradient.setColorAt(1, QColor(0, 255, 150))
-        else:
-            gradient = QLinearGradient(0, 0, progress_width, 0)
-            gradient.setColorAt(0, QColor(255, 100, 100))
-            gradient.setColorAt(1, QColor(255, 150, 100))
-        
-        painter.setBrush(QBrush(gradient))
-        painter.drawRect(0, 0, progress_width, height)
         
     def enterEvent(self, event) -> None:
         """Handle mouse enter - activate glow."""
@@ -1596,6 +1506,8 @@ class RecommendationPanel(QWidget):
     """
     
     deck_selected = pyqtSignal(dict)
+    refresh_requested = pyqtSignal()
+    history_requested = pyqtSignal()
     
     def __init__(
         self,
@@ -1651,7 +1563,7 @@ class RecommendationPanel(QWidget):
         self.recommendations_layout.setSpacing(12)
         
         # Placeholder message
-        self.placeholder_label = QLabel("Click 'Refresh' to load recommendations")
+        self.placeholder_label = QLabel("'새로고침'을 클릭하여 추천 덱을 불러오세요")
         self.placeholder_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.placeholder_label.setStyleSheet("""
             QLabel {
@@ -1690,7 +1602,7 @@ class RecommendationPanel(QWidget):
         layout = QHBoxLayout(header)
         
         # Title
-        title = QLabel("⭐ RECOMMENDED FOR YOU")
+        title = QLabel("⭐ 추천 덱")
         title.setStyleSheet("""
             QLabel {
                 color: rgba(0, 240, 255, 255);
@@ -1703,8 +1615,30 @@ class RecommendationPanel(QWidget):
         layout.addWidget(title)
         layout.addStretch()
         
+        # History button
+        history_btn = QPushButton("📜 기록")
+        history_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        history_btn.setStyleSheet("""
+            QPushButton {
+                background-color: rgba(60, 60, 80, 255);
+                color: #FFFFFF;
+                font-family: 'Consolas', 'Courier New', monospace;
+                font-size: 11px;
+                font-weight: bold;
+                border: 1px solid rgba(100, 100, 120, 255);
+                padding: 6px 12px;
+                margin-right: 8px;
+            }
+            QPushButton:hover {
+                background-color: rgba(80, 80, 100, 255);
+                border: 1px solid rgba(255, 255, 255, 0.5);
+            }
+        """)
+        history_btn.clicked.connect(self.history_requested.emit)
+        layout.addWidget(history_btn)
+        
         # Refresh button
-        self.refresh_button = QPushButton("↻ REFRESH")
+        self.refresh_button = QPushButton("↻ 새로고침")
         self.refresh_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.refresh_button.setStyleSheet("""
             QPushButton {
@@ -1752,7 +1686,7 @@ class RecommendationPanel(QWidget):
         layout.setSpacing(12)
         
         # Class filter
-        class_label = QLabel("Class:")
+        class_label = QLabel("직업:")
         class_label.setStyleSheet("""
             QLabel {
                 color: rgba(184, 184, 208, 255);
@@ -1764,8 +1698,8 @@ class RecommendationPanel(QWidget):
         
         self.class_combo = QComboBox()
         self.class_combo.addItems([
-            "All", "Demon Hunter", "Druid", "Hunter", "Mage",
-            "Paladin", "Priest", "Rogue", "Shaman", "Warlock", "Warrior"
+            "전체", "악마사냥꾼", "드루이드", "사냥꾼", "마법사",
+            "성기사", "사제", "도적", "주술사", "흑마법사", "전사"
         ])
         self.class_combo.setStyleSheet("""
             QComboBox {
@@ -1789,7 +1723,7 @@ class RecommendationPanel(QWidget):
         layout.addWidget(self.class_combo)
         
         # Max missing cards slider
-        missing_label = QLabel("Max Missing:")
+        missing_label = QLabel("최대 부족:")
         missing_label.setStyleSheet("""
             QLabel {
                 color: rgba(184, 184, 208, 255);
@@ -1835,7 +1769,7 @@ class RecommendationPanel(QWidget):
         layout.addStretch()
         
         # Apply filters button
-        apply_button = QPushButton("APPLY FILTERS")
+        apply_button = QPushButton("적용")
         apply_button.setCursor(Qt.CursorShape.PointingHandCursor)
         apply_button.setStyleSheet("""
             QPushButton {
@@ -1876,8 +1810,23 @@ class RecommendationPanel(QWidget):
         try:
             # Get filters
             class_filter = self.class_combo.currentText()
-            if class_filter == "All":
+            if class_filter == "전체":
                 class_filter = None
+            elif class_filter:
+                # Map Korean class names to English for backend
+                class_map = {
+                    "악마사냥꾼": "Demon Hunter",
+                    "드루이드": "Druid",
+                    "사냥꾼": "Hunter",
+                    "마법사": "Mage",
+                    "성기사": "Paladin",
+                    "사제": "Priest",
+                    "도적": "Rogue",
+                    "주술사": "Shaman",
+                    "흑마법사": "Warlock",
+                    "전사": "Warrior"
+                }
+                class_filter = class_map.get(class_filter, class_filter)
             max_missing = self.missing_slider.value()
             
             # Get recommendations from analyzer
@@ -1917,7 +1866,7 @@ class RecommendationPanel(QWidget):
         
         if not self.recommendations:
             # Show "no results" message
-            no_results = QLabel("No buildable decks found.\nTry relaxing filters.")
+            no_results = QLabel("구성 가능한 덱을 찾을 수 없습니다.\n필터를 조정해보세요.")
             no_results.setAlignment(Qt.AlignmentFlag.AlignCenter)
             no_results.setStyleSheet("""
                 QLabel {
@@ -1943,20 +1892,76 @@ class RecommendationPanel(QWidget):
         logger.info(f"Displayed {len(self.recommendation_cards)} recommendation cards")
         
     def show_deck_details(self, recommendation: Dict[str, Any]) -> None:
-        """
-        Show full deck details for selected recommendation.
-        
-        Args:
-            recommendation: Recommendation dict
-        """
         logger.info(f"Showing details for: {recommendation.get('deck_name')}")
+        
+        from PyQt6.QtWidgets import QDialog
+        from services.recommendation_formatter import RecommendationFormatter
+        
+        dialog = QDialog(self)
+        dialog.setWindowTitle("AI 분석 보고서")
+        dialog.setMinimumSize(700, 800)
+        dialog.setWindowFlags(Qt.WindowType.Dialog)
+        dialog.setStyleSheet("""
+            QDialog {
+                background-color: #12121c;
+                color: white;
+            }
+        """)
+        
+        layout = QVBoxLayout(dialog)
+        layout.setContentsMargins(0, 0, 0, 10)
+        
+        report_browser = QTextBrowser()
+        report_browser.setOpenExternalLinks(False)
+        report_browser.setStyleSheet("""
+            QTextBrowser {
+                background-color: #1a1a28;
+                color: #e8e8f0;
+                font-family: 'Consolas', 'Malgun Gothic', monospace;
+                font-size: 12px;
+                border: none;
+                padding: 20px;
+            }
+        """)
+        
+        formatter = RecommendationFormatter()
+        markdown_report = formatter.format_recommendation(recommendation)
+        
+        try:
+            report_browser.setMarkdown(markdown_report)
+        except Exception:
+            report_browser.setPlainText(markdown_report)
+        
+        layout.addWidget(report_browser, 1)
+        
+        close_btn = QPushButton("닫기")
+        close_btn.setStyleSheet("""
+            QPushButton {
+                background-color: #333340;
+                color: white;
+                padding: 12px 40px;
+                border-radius: 4px;
+                font-size: 14px;
+                margin: 0 20px;
+            }
+            QPushButton:hover {
+                background-color: #00f0ff;
+                color: #000;
+            }
+        """)
+        close_btn.clicked.connect(dialog.accept)
+        layout.addWidget(close_btn, 0, Qt.AlignmentFlag.AlignCenter)
+        
+        dialog.exec()
+        
+        # Emit signal for compatibility (though we handled it here)
         self.deck_selected.emit(recommendation)
         
     def refresh_recommendations(self) -> None:
-        """Reload recommendations (requires meta_decks to be passed)."""
-        logger.info("Refresh button clicked - emit signal for parent to handle")
-        # Parent widget should call load_recommendations() with fresh meta_decks
+        """Reload recommendations by emitting refresh_requested signal."""
+        logger.info("Refresh button clicked - emitting refresh_requested signal")
         self.show_loading_state()
+        self.refresh_requested.emit()
         
     def apply_filters(self) -> None:
         """Apply filter changes and reload recommendations."""
@@ -1989,7 +1994,7 @@ class RecommendationPanel(QWidget):
                 item.widget().deleteLater()
         
         # Show loading message
-        loading_label = QLabel("⟳ Loading recommendations...")
+        loading_label = QLabel("⟳ 추천 덱 불러오는 중...")
         loading_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         loading_label.setStyleSheet("""
             QLabel {
@@ -2011,7 +2016,7 @@ class RecommendationPanel(QWidget):
                 item.widget().deleteLater()
         
         # Error message
-        error_label = QLabel(f"⚠ Failed to load recommendations\n{error_message}")
+        error_label = QLabel(f"⚠ 추천 덱을 불러오지 못했습니다\n{error_message}")
         error_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         error_label.setStyleSheet("""
             QLabel {
@@ -2024,7 +2029,7 @@ class RecommendationPanel(QWidget):
         self.recommendations_layout.addWidget(error_label)
         
         # Retry button
-        retry_button = QPushButton("RETRY")
+        retry_button = QPushButton("재시도")
         retry_button.setCursor(Qt.CursorShape.PointingHandCursor)
         retry_button.setFixedWidth(120)
         retry_button.setStyleSheet("""
@@ -2060,14 +2065,21 @@ class CapturedCardsPanel(QWidget):
     Panel displaying captured cards from OCR scan results.
     
     Features:
-    - Header with title
+    - Header with title and scan button
     - Scrollable card list
     - Card items showing: name, quantity badge (×1/×2), page number
     - Empty state when no cards
-    - Emits card_selected signal on click
+    - Emits card_selected and scan_requested signals
     """
     
     card_selected = pyqtSignal(dict)
+    scan_start_requested = pyqtSignal()
+    scan_stop_requested = pyqtSignal()
+    scan_manual_requested = pyqtSignal()
+    file_load_requested = pyqtSignal()
+    analyze_requested = pyqtSignal(str)
+    image_remove_requested = pyqtSignal(int)
+    history_requested = pyqtSignal()
     
     def __init__(
         self,
@@ -2087,6 +2099,8 @@ class CapturedCardsPanel(QWidget):
         self.database = database
         self.image_service = image_service
         self.card_widgets = []
+        self.capture_count = 0
+        self.is_scanning = False
         
         self.setup_ui()
         
@@ -2107,7 +2121,7 @@ class CapturedCardsPanel(QWidget):
         content_layout.setSpacing(0)
         
         # Empty state label
-        self.empty_state_label = QLabel("No cards captured yet")
+        self.empty_state_label = QLabel("캡처된 카드 없음")
         self.empty_state_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty_state_label.setStyleSheet("""
             QLabel {
@@ -2135,20 +2149,25 @@ class CapturedCardsPanel(QWidget):
         
         # Card container
         self.card_container = QWidget()
-        self.card_layout = QVBoxLayout(self.card_container)
+        # Use Grid Layout for compact display (3 columns)
+        self.card_layout = QGridLayout(self.card_container)
         self.card_layout.setContentsMargins(12, 12, 12, 12)
-        self.card_layout.setSpacing(8)
+        self.card_layout.setSpacing(10)
+        self.card_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
         
         self.scroll_area.setWidget(self.card_container)
         content_layout.addWidget(self.scroll_area, 1)
         
         main_layout.addWidget(content_widget, 1)
         
+        prompt_section = self.create_prompt_section()
+        main_layout.addWidget(prompt_section)
+        
         self.resize(400, 600)
         self.show()
         
     def create_header(self) -> QWidget:
-        """Create header with title."""
+        """Create header with title, scan toggle button, and analyze button."""
         header = QFrame()
         header.setStyleSheet("""
             QFrame {
@@ -2165,8 +2184,7 @@ class CapturedCardsPanel(QWidget):
         
         layout = QHBoxLayout(header)
         
-        # Title
-        title = QLabel("📋 CAPTURED CARDS")
+        title = QLabel("📋 캡처된 카드")
         title.setStyleSheet("""
             QLabel {
                 color: rgba(0, 240, 255, 255);
@@ -2177,10 +2195,452 @@ class CapturedCardsPanel(QWidget):
             }
         """)
         layout.addWidget(title)
+        
+        self.capture_count_label = QLabel("0장")
+        self.capture_count_label.setStyleSheet("""
+            QLabel {
+                color: rgba(255, 230, 0, 255);
+                font-family: 'Consolas', 'Courier New', monospace;
+                font-size: 12px;
+                font-weight: bold;
+                padding: 0 10px;
+            }
+        """)
+        layout.addWidget(self.capture_count_label)
+        
         layout.addStretch()
         
-        return header
+        # Manual capture button (small camera icon)
+        manual_btn = QPushButton("📸")
+        manual_btn.setToolTip("수동 캡처 (현재 화면 1장 저장)")
+        manual_btn.setFixedSize(30, 30)
+        manual_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        manual_btn.setStyleSheet("""
+            QPushButton {
+                background-color: rgba(60, 60, 80, 255);
+                color: #FFFFFF;
+                font-size: 16px;
+                border: 1px solid rgba(100, 100, 120, 255);
+                border-radius: 4px;
+            }
+            QPushButton:hover {
+                background-color: rgba(80, 80, 100, 255);
+                border: 1px solid rgba(255, 255, 255, 0.5);
+            }
+            QPushButton:pressed {
+                background-color: rgba(100, 100, 120, 255);
+            }
+        """)
+        manual_btn.clicked.connect(lambda: self.scan_manual_requested.emit())
+        layout.addWidget(manual_btn)
         
+        # File load button (folder icon)
+        load_btn = QPushButton("📂")
+        load_btn.setToolTip("이미지 파일 불러오기")
+        load_btn.setFixedSize(30, 30)
+        load_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        load_btn.setStyleSheet("""
+            QPushButton {
+                background-color: rgba(60, 60, 80, 255);
+                color: #FFFFFF;
+                font-size: 16px;
+                border: 1px solid rgba(100, 100, 120, 255);
+                border-radius: 4px;
+            }
+            QPushButton:hover {
+                background-color: rgba(80, 80, 100, 255);
+                border: 1px solid rgba(255, 255, 255, 0.5);
+            }
+            QPushButton:pressed {
+                background-color: rgba(100, 100, 120, 255);
+            }
+        """)
+        load_btn.clicked.connect(lambda: self.file_load_requested.emit())
+        layout.addWidget(load_btn)
+        
+        self.scan_button = QPushButton("📷 자동 스캔 시작")
+        self.scan_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.scan_button.setStyleSheet("""
+            QPushButton {
+                background-color: rgba(0, 240, 255, 255);
+                color: rgba(8, 8, 14, 255);
+                font-family: 'Consolas', 'Courier New', monospace;
+                font-size: 11px;
+                font-weight: bold;
+                letter-spacing: 1px;
+                border: 2px solid rgba(0, 240, 255, 255);
+                border-radius: 0px;
+                padding: 6px 16px;
+            }
+            QPushButton:hover {
+                background-color: rgba(255, 0, 229, 255);
+                border: 2px solid rgba(255, 0, 229, 255);
+                color: #FFFFFF;
+            }
+            QPushButton:pressed {
+                background-color: rgba(255, 230, 0, 255);
+                border: 2px solid rgba(255, 230, 0, 255);
+            }
+        """)
+        self.scan_button.clicked.connect(self._toggle_scan)
+        layout.addWidget(self.scan_button)
+        
+        self.analyze_button = QPushButton("🔍 분석")
+        self.analyze_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.analyze_button.setEnabled(False)
+        self.analyze_button.setStyleSheet("""
+            QPushButton {
+                background-color: rgba(255, 0, 229, 255);
+                color: #FFFFFF;
+                font-family: 'Consolas', 'Courier New', monospace;
+                font-size: 11px;
+                font-weight: bold;
+                letter-spacing: 1px;
+                border: 2px solid rgba(255, 0, 229, 255);
+                border-radius: 0px;
+                padding: 6px 16px;
+            }
+            QPushButton:hover {
+                background-color: rgba(255, 230, 0, 255);
+                border: 2px solid rgba(255, 230, 0, 255);
+                color: rgba(8, 8, 14, 255);
+            }
+            QPushButton:disabled {
+                background-color: rgba(80, 80, 100, 255);
+                border: 2px solid rgba(80, 80, 100, 255);
+                color: rgba(150, 150, 150, 255);
+            }
+        """)
+        self.analyze_button.clicked.connect(self._on_analyze_clicked)
+        layout.addWidget(self.analyze_button)
+        
+        return header
+    
+    def create_prompt_section(self) -> QWidget:
+        section = QFrame()
+        section.setStyleSheet("""
+            QFrame {
+                background-color: rgba(18, 18, 28, 245);
+                border-top: 1px solid rgba(0, 240, 255, 0.3);
+                padding: 8px;
+            }
+        """)
+        
+        layout = QVBoxLayout(section)
+        layout.setContentsMargins(12, 8, 12, 8)
+        layout.setSpacing(6)
+        
+        prompt_label = QLabel("AI 프롬프트 (선택사항)")
+        prompt_label.setStyleSheet("""
+            QLabel {
+                color: rgba(184, 184, 208, 255);
+                font-family: 'Consolas', 'Courier New', monospace;
+                font-size: 10px;
+            }
+        """)
+        layout.addWidget(prompt_label)
+        
+        from PyQt6.QtWidgets import QLineEdit
+        self.prompt_input = QLineEdit()
+        self.prompt_input.setPlaceholderText("예: 어그로 덱 추천해줘, 드루이드 덱으로 만들어줘...")
+        self.prompt_input.setStyleSheet("""
+            QLineEdit {
+                background-color: rgba(30, 30, 45, 255);
+                color: rgba(255, 255, 255, 255);
+                font-family: 'Consolas', 'Courier New', monospace;
+                font-size: 11px;
+                border: 2px solid rgba(0, 240, 255, 0.4);
+                border-radius: 4px;
+                padding: 8px;
+            }
+            QLineEdit:focus {
+                border: 2px solid rgba(0, 240, 255, 0.8);
+            }
+            QLineEdit::placeholder {
+                color: rgba(120, 120, 140, 255);
+            }
+        """)
+        layout.addWidget(self.prompt_input)
+        
+        return section
+    
+    def set_analyzing_state(self, is_analyzing: bool) -> None:
+        """Set UI state during analysis."""
+        if is_analyzing:
+            self.analyze_button.setText("⏳ 분석 중...")
+            self.analyze_button.setEnabled(False)
+            self.scan_button.setEnabled(False)
+            # Change style to indicate loading
+            self.analyze_button.setStyleSheet("""
+                QPushButton {
+                    background-color: rgba(100, 100, 120, 255);
+                    color: #FFFFFF;
+                    font-family: 'Consolas', 'Courier New', monospace;
+                    font-size: 11px;
+                    font-weight: bold;
+                    letter-spacing: 1px;
+                    border: 2px solid rgba(100, 100, 120, 255);
+                    border-radius: 0px;
+                    padding: 6px 16px;
+                }
+            """)
+        else:
+            self.analyze_button.setText("🔍 분석")
+            self.analyze_button.setEnabled(True)
+            self.scan_button.setEnabled(True)
+            # Restore original style
+            self.analyze_button.setStyleSheet("""
+                QPushButton {
+                    background-color: rgba(255, 0, 229, 255);
+                    color: #FFFFFF;
+                    font-family: 'Consolas', 'Courier New', monospace;
+                    font-size: 11px;
+                    font-weight: bold;
+                    letter-spacing: 1px;
+                    border: 2px solid rgba(255, 0, 229, 255);
+                    border-radius: 0px;
+                    padding: 6px 16px;
+                }
+                QPushButton:hover {
+                    background-color: rgba(255, 230, 0, 255);
+                    border: 2px solid rgba(255, 230, 0, 255);
+                    color: rgba(8, 8, 14, 255);
+                }
+                QPushButton:disabled {
+                    background-color: rgba(80, 80, 100, 255);
+                    border: 2px solid rgba(80, 80, 100, 255);
+                    color: rgba(150, 150, 150, 255);
+                }
+            """)
+
+    def _toggle_scan(self) -> None:
+        """Toggle auto-scanning state."""
+        if self.is_scanning:
+            self.stop_scanning()
+        else:
+            self.start_scanning()
+    
+    def _on_analyze_clicked(self) -> None:
+        if self.is_scanning:
+            self.stop_scanning()
+        user_prompt = self.prompt_input.text().strip()
+        self.analyze_requested.emit(user_prompt)
+            
+    def start_scanning(self) -> None:
+        """Start auto-scanning mode."""
+        self.is_scanning = True
+        self.scan_button.setText("⏹ 스캔 중지")
+        self.scan_button.setStyleSheet("""
+            QPushButton {
+                background-color: rgba(255, 100, 100, 255);
+                color: #FFFFFF;
+                font-family: 'Consolas', 'Courier New', monospace;
+                font-size: 11px;
+                font-weight: bold;
+                letter-spacing: 1px;
+                border: 2px solid rgba(255, 100, 100, 255);
+                border-radius: 0px;
+                padding: 6px 16px;
+            }
+            QPushButton:hover {
+                background-color: rgba(255, 50, 50, 255);
+                border: 2px solid rgba(255, 50, 50, 255);
+            }
+        """)
+        self.scan_start_requested.emit()
+    
+    def stop_scanning(self) -> None:
+        """Stop auto-scanning mode."""
+        self.is_scanning = False
+        self.scan_button.setText("📷 자동 스캔 시작")
+        self.scan_button.setStyleSheet("""
+            QPushButton {
+                background-color: rgba(0, 240, 255, 255);
+                color: rgba(8, 8, 14, 255);
+                font-family: 'Consolas', 'Courier New', monospace;
+                font-size: 11px;
+                font-weight: bold;
+                letter-spacing: 1px;
+                border: 2px solid rgba(0, 240, 255, 255);
+                border-radius: 0px;
+                padding: 6px 16px;
+            }
+            QPushButton:hover {
+                background-color: rgba(255, 0, 229, 255);
+                border: 2px solid rgba(255, 0, 229, 255);
+                color: #FFFFFF;
+            }
+        """)
+        self.scan_stop_requested.emit()
+    
+    def update_capture_count(self, count: int) -> None:
+        """Update the capture count display."""
+        self.capture_count = count
+        self.capture_count_label.setText(f"{count}장")
+        if count > 0:
+            self.empty_state_label.setVisible(False)
+            self.scroll_area.setVisible(True)
+            self.analyze_button.setEnabled(True)
+        else:
+            self.empty_state_label.setVisible(True)
+            self.scroll_area.setVisible(False)
+            self.analyze_button.setEnabled(False)
+    
+    def reset_captures(self) -> None:
+        """Reset capture count and disable analyze button."""
+        self.capture_count = 0
+        self.capture_count_label.setText("0장")
+        self.analyze_button.setEnabled(False)
+        
+    def add_screenshot_thumbnail(self, image_path: str, index: int) -> None:
+        """Add a thumbnail of the captured screenshot to the grid."""
+        try:
+            from PyQt6.QtGui import QPixmap, QIcon
+            from PyQt6.QtCore import Qt, QSize
+            
+            # Create thumbnail container (clickable)
+            container = QPushButton()
+            container.setFixedSize(140, 100)
+            container.setCursor(Qt.CursorShape.PointingHandCursor)
+            
+            # Load and scale image safely
+            pixmap = QPixmap(image_path)
+            if pixmap.isNull():
+                logger.warning(f"Failed to load image: {image_path}")
+                return
+                
+            scaled_pixmap = pixmap.scaled(140, 100, Qt.AspectRatioMode.KeepAspectRatioByExpanding, Qt.TransformationMode.SmoothTransformation)
+            
+            # Crop center to fill 140x100
+            cropped = scaled_pixmap.copy(
+                (scaled_pixmap.width() - 140) // 2,
+                (scaled_pixmap.height() - 100) // 2,
+                140, 100
+            )
+            container.setIcon(QIcon(cropped))
+            container.setIconSize(QSize(140, 100))
+            
+            container.setStyleSheet("""
+                QPushButton {
+                    border: 1px solid rgba(0, 240, 255, 0.3);
+                    border-radius: 6px;
+                    background-color: #000;
+                }
+                QPushButton:hover {
+                    border: 2px solid rgba(0, 240, 255, 0.8);
+                }
+            """)
+            
+            # Click to zoom
+            container.clicked.connect(lambda: self._show_image_zoom(image_path))
+            
+            # Layout inside button for badge and delete button
+            layout = QVBoxLayout(container)
+            layout.setContentsMargins(4, 4, 4, 4)
+            
+            # Top row: Badge (Left) and Delete (Right)
+            top_row = QHBoxLayout()
+            top_row.setContentsMargins(0, 0, 0, 0)
+            
+            # Badge
+            badge = QLabel(f"#{index}")
+            badge.setFixedSize(24, 20)
+            badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            badge.setStyleSheet("""
+                background-color: rgba(0, 0, 0, 180);
+                color: #00f0ff;
+                border-radius: 3px;
+                font-weight: bold;
+                font-size: 10px;
+            """)
+            top_row.addWidget(badge)
+            top_row.addStretch()
+            
+            # Delete button
+            del_btn = QPushButton("✕")
+            del_btn.setFixedSize(20, 20)
+            del_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            del_btn.setStyleSheet("""
+                QPushButton {
+                    background-color: rgba(0, 0, 0, 150);
+                    color: #ff5555;
+                    border-radius: 10px;
+                    font-weight: bold;
+                    font-size: 10px;
+                    border: none;
+                }
+                QPushButton:hover {
+                    background-color: rgba(255, 50, 50, 200);
+                    color: white;
+                }
+            """)
+            del_btn.clicked.connect(lambda checked=False, idx=index: self.image_remove_requested.emit(idx))
+            top_row.addWidget(del_btn)
+            
+            layout.addLayout(top_row)
+            layout.addStretch()
+            
+            # Add to grid
+            # Calculate row and column (3 items per row)
+            count = self.card_layout.count()
+            row = count // 3
+            col = count % 3
+            
+            self.card_layout.addWidget(container, row, col)
+            
+            self.empty_state_label.setVisible(False)
+            self.scroll_area.setVisible(True)
+            
+            QTimer.singleShot(50, lambda: self.scroll_area.verticalScrollBar().setValue(
+                self.scroll_area.verticalScrollBar().maximum()
+            ))
+            
+        except Exception as e:
+            logger.error(f"Error adding thumbnail for {image_path}: {e}")
+
+    def _show_image_zoom(self, image_path: str) -> None:
+        """Show full-size image in a dialog."""
+        from PyQt6.QtWidgets import QDialog
+        from PyQt6.QtGui import QPixmap
+        
+        dialog = QDialog(self)
+        dialog.setWindowTitle("이미지 확대")
+        dialog.setWindowFlags(Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        
+        layout = QVBoxLayout(dialog)
+        layout.setContentsMargins(0, 0, 0, 0)
+        
+        # Image label
+        label = QLabel()
+        pixmap = QPixmap(image_path)
+        
+        # Scale to fit screen if needed (max 800x600 for now)
+        scaled = pixmap.scaled(800, 600, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+        label.setPixmap(scaled)
+        label.setStyleSheet("border: 2px solid #00f0ff; border-radius: 4px;")
+        layout.addWidget(label)
+        
+        # Click to close
+        # Using event filter or button would be better, but simple click on dialog works?
+        # Actually QLabel eats clicks. Let's add a close button or just make it click-to-close.
+        
+        # Close button overlay logic is complex, simpler:
+        # Just standard dialog behavior (Esc to close)
+        # Or add a close button at bottom
+        
+        close_btn = QPushButton("닫기")
+        close_btn.setStyleSheet("""
+            background-color: rgba(0, 0, 0, 200);
+            color: white;
+            padding: 8px;
+            border: none;
+        """)
+        close_btn.clicked.connect(dialog.accept)
+        layout.addWidget(close_btn)
+        
+        dialog.exec()
+
     def load_cards(self, cards: Optional[list]) -> None:
         """
         Load and display cards.
@@ -2192,10 +2652,11 @@ class CapturedCardsPanel(QWidget):
             widget.deleteLater()
         self.card_widgets.clear()
         
+        # Clear layout but keep stretch if possible, or just clear all
         while self.card_layout.count() > 0:
             item = self.card_layout.takeAt(0)
             if item.widget():
-                item.widget().setParent(None)
+                item.widget().deleteLater()
         
         if not cards:
             self.empty_state_label.setVisible(True)
@@ -2316,3 +2777,92 @@ class CapturedCardsPanel(QWidget):
             card_data: Dictionary with card information
         """
         self.card_selected.emit(card_data)
+
+class HistoryDialog(QDialog):
+    """Dialog to show and select saved analysis history."""
+    
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("분석 기록")
+        self.setFixedSize(400, 500)
+        self.setWindowFlags(Qt.WindowType.Dialog)
+        self.selected_file = None
+        
+        self.setStyleSheet("""
+            QDialog {
+                background-color: #1a1a24;
+                color: white;
+            }
+            QListWidget {
+                background-color: #252530;
+                color: #e0e0e0;
+                border: 1px solid #444;
+                font-family: 'Consolas', sans-serif;
+                font-size: 12px;
+            }
+            QListWidget::item {
+                padding: 8px;
+                border-bottom: 1px solid #333;
+            }
+            QListWidget::item:selected {
+                background-color: #3d3d5c;
+                color: white;
+            }
+            QPushButton {
+                background-color: #444;
+                color: white;
+                padding: 8px;
+                border-radius: 4px;
+            }
+            QPushButton:hover {
+                background-color: #555;
+            }
+        """)
+        
+        layout = QVBoxLayout(self)
+        
+        self.list_widget = QListWidget()
+        layout.addWidget(self.list_widget)
+        
+        btn_layout = QHBoxLayout()
+        load_btn = QPushButton("불러오기")
+        load_btn.clicked.connect(self._on_load)
+        load_btn.setStyleSheet("background-color: #00aaff; font-weight: bold;")
+        
+        cancel_btn = QPushButton("취소")
+        cancel_btn.clicked.connect(self.reject)
+        
+        btn_layout.addWidget(load_btn)
+        btn_layout.addWidget(cancel_btn)
+        layout.addLayout(btn_layout)
+        
+        self._load_files()
+        
+    def _load_files(self):
+        from pathlib import Path
+        # DATA_DIR is not imported here, pass it or use relative
+        # Assuming run from project root
+        data_dir = Path("data/scans")
+        if not data_dir.exists():
+            return
+            
+        files = sorted(data_dir.glob("analysis_*.json"), reverse=True)
+        for f in files:
+            # Parse timestamp from filename: analysis_20260202_014130.json
+            name = f.stem.replace("analysis_", "")
+            try:
+                dt = datetime.strptime(name, "%Y%m%d_%H%M%S")
+                display = dt.strftime("%Y-%m-%d %H:%M:%S")
+            except:
+                display = name
+                
+            item = QListWidgetItem(f"📄 {display}")
+            item.setData(Qt.ItemDataRole.UserRole, str(f))
+            self.list_widget.addItem(item)
+            
+    def _on_load(self):
+        if not self.list_widget.currentItem():
+            return
+        self.selected_file = self.list_widget.currentItem().data(Qt.ItemDataRole.UserRole)
+        self.accept()
+

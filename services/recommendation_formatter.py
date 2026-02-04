@@ -1,138 +1,186 @@
-"""
-Markdown recommendation formatter.
-
-This module provides the RecommendationFormatter class that converts
-recommendation dictionaries into concise markdown strings (≤500 chars).
-
-The formatter generates markdown with:
-- Deck overview with bold deck name and stats
-- Synergies section with bold card names
-- Crafting priority as numbered list
-- Meta analysis section
-"""
-
 from typing import Any
 
 
 class RecommendationFormatter:
-    """Formats recommendation dictionaries as concise markdown strings."""
 
     def format_recommendation(self, recommendation: dict[str, Any]) -> str:
-        """Format a recommendation dict as markdown string (≤500 chars).
-
-        Args:
-            recommendation: Dict with keys:
-                - deck_name: str
-                - class: str
-                - win_rate: float (0.0-1.0)
-                - coverage: float (0.0-1.0)
-                - synergies: list[dict] with 'name' and 'cards'
-                - crafting_priority: list[dict] with 'card', 'dust_cost', 'reason'
-                - reasons: list[str]
-
-        Returns:
-            Markdown string ≤500 characters with sections:
-            - Deck Overview
-            - Synergies (if present)
-            - Crafting Priority (if present)
-            - Meta Position
-        """
         sections = []
 
-        # Deck Overview
-        deck_name = recommendation.get("deck_name", "Unknown Deck")
-        class_name = recommendation.get("class", "")
-        win_rate = recommendation.get("win_rate", 0.0)
-        coverage = recommendation.get("coverage", 0.0)
+        sections.append(self._format_header(recommendation))
+        sections.append(self._format_recommendation_reason(recommendation))
+        sections.append(self._format_deck_list(recommendation))
+        sections.append(self._format_strategy(recommendation))
+        sections.append(self._format_detected_cards(recommendation))
 
-        # Format win rate and coverage as percentages
-        win_pct = int(win_rate * 100)
-        cov_pct = int(coverage * 100)
+        return "\n---\n\n".join([s for s in sections if s])
 
-        overview = f"**{deck_name}** ({class_name})\nWR: {win_pct}% • Coverage: {cov_pct}%"
-        sections.append(overview)
+    def _format_header(self, rec: dict) -> str:
+        deck_name = rec.get("deck_name", "AI 추천 덱")
+        class_name = rec.get("class", "")
+        archetype = rec.get("archetype", "")
+        
+        header = f"# {deck_name}\n"
+        if class_name or archetype:
+            header += f"**{class_name}** | {archetype}\n"
+        return header
 
-        # Synergies section
-        synergies = recommendation.get("synergies", [])
-        if synergies:
-            # Take top 2 synergies to save space
-            top_synergies = synergies[:2]
-            synergy_lines = []
-            for syn in top_synergies:
-                syn_name = syn.get("name", "")
-                cards = syn.get("cards", [])
-                # Bold first 2 cards
-                bold_cards = [f"**{card}**" for card in cards[:2]]
-                if len(cards) > 2:
-                    bold_cards.append(f"+{len(cards) - 2}")
-                synergy_lines.append(f"- {syn_name}: {', '.join(bold_cards)}")
+    def _format_recommendation_reason(self, rec: dict) -> str:
+        reason = rec.get("recommendation_reason", "")
+        return f"## 추천 이유\n\n{reason}\n" if reason else ""
+
+    def _format_analysis_summary(self, rec: dict) -> str:
+        summary = rec.get("analysis_summary", "")
+        return f"## 분석 요약\n\n{summary}\n" if summary else ""
+
+    def _format_strategy(self, rec: dict) -> str:
+        strategy = rec.get("strategy", "")
+        return f"## 플레이 전략\n\n{strategy}\n" if strategy else ""
+
+    def _format_deck_list(self, rec: dict) -> str:
+        deck_list = rec.get("deck_list", [])
+        if not deck_list:
+            return ""
+        
+        owned_count = rec.get("deck_owned_count", 0)
+        missing_count = rec.get("deck_missing_count", 0)
+        total = rec.get("deck_total_cards", 30)
+        
+        result = f"## 30장 덱 구성 (보유 {owned_count}장 / 부족 {missing_count}장)\n\n"
+        result += "| # | 카드명 | 코스트 | 수량 | 페이지 | 보유 |\n"
+        result += "|---|--------|--------|------|--------|------|\n"
+        
+        sorted_deck = sorted(deck_list, key=lambda x: (x.get("cost", 0), x.get("name", "")))
+        
+        for i, card in enumerate(sorted_deck, 1):
+            name = card.get("name", "???")
+            cost = card.get("cost", "?")
+            count = card.get("count", 1)
+            page = card.get("page", 0)
+            owned = card.get("owned", True)
             
-            if synergy_lines:
-                sections.append("\n**Synergies:**\n" + "\n".join(synergy_lines))
-
-        # Crafting Priority section
-        crafting = recommendation.get("crafting_priority", [])
-        if crafting:
-            # Take top 3 crafting priorities
-            top_crafting = crafting[:3]
-            craft_lines = []
-            for i, item in enumerate(top_crafting, 1):
-                card = item.get("card", "")
-                dust = item.get("dust_cost", 0)
-                reason = item.get("reason", "")
-                craft_lines.append(f"{i}. **{card}** ({dust}) - {reason}")
+            page_str = f"{page}p" if page > 0 else "-"
+            owned_str = "O" if owned else "**X**"
             
-            if craft_lines:
-                sections.append("\n**Crafting Priority:**\n" + "\n".join(craft_lines))
+            result += f"| {i} | {name} | {cost} | x{count} | {page_str} | {owned_str} |\n"
+        
+        card_total = sum(c.get("count", 1) for c in deck_list)
+        result += f"\n**총 카드 수**: {card_total}장\n"
+        
+        return result
 
-        # Meta Position section
-        reasons = recommendation.get("reasons", [])
-        if reasons:
-            # Take first reason
-            meta_text = reasons[0]
-            sections.append(f"\n**Meta:** {meta_text}")
+    def _format_core_cards(self, rec: dict) -> str:
+        core_cards = rec.get("core_cards_with_reason", [])
+        if not core_cards:
+            core_cards = rec.get("core_cards", [])
+            if core_cards and isinstance(core_cards[0], str):
+                core_cards = [{"name": c, "reason": ""} for c in core_cards]
+        
+        if not core_cards:
+            return ""
+        
+        result = "## 핵심 카드\n\n"
+        for card in core_cards:
+            if isinstance(card, dict):
+                name = card.get("name", "")
+                reason = card.get("reason", "")
+                result += f"- **{name}**: {reason}\n" if reason else f"- **{name}**\n"
+            else:
+                result += f"- **{card}**\n"
+        return result
 
-        # Join all sections
-        result = "\n".join(sections)
+    def _format_missing_cards(self, rec: dict) -> str:
+        missing_cards = rec.get("missing_cards", [])
+        if not missing_cards:
+            return ""
+        
+        result = "## 부족한 카드\n\n"
+        for card in missing_cards:
+            if isinstance(card, dict):
+                card_info = card.get("card", {})
+                name = card_info.get("name", "") if isinstance(card_info, dict) else str(card_info)
+                rarity = card.get("rarity", "")
+                dust = card.get("dust_cost", 0)
+                result += f"- {name} ({rarity}, {dust} 가루)\n" if dust > 0 else f"- {name}\n"
+            else:
+                result += f"- {card}\n"
+        return result
 
-        # Enforce 500 character limit
+    def _format_detected_cards(self, rec: dict) -> str:
+        detected_cards = rec.get("detected_cards", [])
+        if not detected_cards:
+            return ""
+        
+        total = rec.get("total_unique_cards", len(detected_cards))
+        result = f"## 감지된 카드 목록 ({total}종)\n\n"
+        result += "| 카드명 | 코스트 | 능력 | 수량 | 직업 | 희귀도 |\n"
+        result += "|--------|--------|------|------|------|--------|\n"
+        
+        sorted_cards = sorted(detected_cards, key=lambda x: (x.get("cost", 0), x.get("name", "")))
+        
+        for card in sorted_cards:
+            name = card.get("name", "???")
+            cost = card.get("cost", "?")
+            effect = card.get("effect", "-")
+            if len(effect) > 40:
+                effect = effect[:37] + "..."
+            count = card.get("count", 1)
+            card_class = card.get("class", "-")
+            rarity = card.get("rarity", "-")
+            
+            result += f"| {name} | {cost} | {effect} | x{count} | {card_class} | {rarity} |\n"
+        
+        return result
+
+    def _format_statistics(self, rec: dict) -> str:
+        detected_cards = rec.get("detected_cards", [])
+        if not detected_cards:
+            return ""
+        
+        class_counts = {}
+        rarity_counts = {}
+        total_cards = 0
+        
+        for card in detected_cards:
+            count = card.get("count", 1)
+            total_cards += count
+            
+            card_class = card.get("class", "기타")
+            class_counts[card_class] = class_counts.get(card_class, 0) + count
+            
+            rarity = card.get("rarity", "기타")
+            rarity_counts[rarity] = rarity_counts.get(rarity, 0) + count
+        
+        result = f"## 통계\n\n**총 카드 수**: {total_cards}장\n\n"
+        
+        result += "**직업별 분포**:\n"
+        for cls, cnt in sorted(class_counts.items(), key=lambda x: -x[1]):
+            result += f"- {cls}: {cnt}장\n"
+        
+        result += "\n**희귀도별 분포**:\n"
+        for rarity, cnt in sorted(rarity_counts.items(), key=lambda x: -x[1]):
+            result += f"- {rarity}: {cnt}장\n"
+        
+        return result
+
+    def format_short(self, rec: dict[str, Any]) -> str:
+        deck_name = rec.get("deck_name", "Unknown Deck")
+        class_name = rec.get("class", "")
+        strategy = rec.get("strategy", "")
+        
+        result = f"**{deck_name}** ({class_name})\n\n"
+        
+        if strategy:
+            if len(strategy) > 200:
+                strategy = strategy[:197] + "..."
+            result += f"{strategy}\n"
+        
+        reason = rec.get("recommendation_reason", "")
+        if reason:
+            if len(reason) > 200:
+                reason = reason[:197] + "..."
+            result += f"\n**추천 이유**: {reason}"
+        
         if len(result) > 500:
-            # Truncate intelligently - remove sections from bottom up
-            # Try removing meta section first
-            if reasons:
-                sections = sections[:-1]
-                result = "\n".join(sections)
-            
-            # If still too long, truncate crafting priority
-            if len(result) > 500 and crafting:
-                # Find crafting section and reduce to 2 items
-                for i, section in enumerate(sections):
-                    if "Crafting Priority" in section:
-                        top_crafting = crafting[:2]
-                        craft_lines = []
-                        for j, item in enumerate(top_crafting, 1):
-                            card = item.get("card", "")
-                            dust = item.get("dust_cost", 0)
-                            craft_lines.append(f"{j}. **{card}** ({dust})")
-                        sections[i] = "\n**Crafting Priority:**\n" + "\n".join(craft_lines)
-                        break
-                result = "\n".join(sections)
-            
-            # If still too long, truncate synergies
-            if len(result) > 500 and synergies:
-                for i, section in enumerate(sections):
-                    if "Synergies" in section:
-                        # Take only 1 synergy
-                        syn = synergies[0]
-                        syn_name = syn.get("name", "")
-                        cards = syn.get("cards", [])
-                        bold_cards = [f"**{card}**" for card in cards[:2]]
-                        sections[i] = f"\n**Synergies:**\n- {syn_name}: {', '.join(bold_cards)}"
-                        break
-                result = "\n".join(sections)
-            
-            # Final truncation if still too long
-            if len(result) > 500:
-                result = result[:497] + "..."
-
+            result = result[:497] + "..."
+        
         return result.strip()

@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import (
     QSizeGrip,
     QStackedWidget,
 )
-from PyQt6.QtCore import Qt, QPoint, QSize, QTimer
+from PyQt6.QtCore import Qt, QPoint, QSize, QTimer, pyqtSignal
 from PyQt6.QtGui import QMouseEvent, QCloseEvent
 
 from ui.styles import get_stylesheet
@@ -48,6 +48,10 @@ class OverlayWindow(QMainWindow):
     - Minimize/close buttons
     - Neo-brutalist gaming aesthetic
     """
+    
+    # Signals for thread-safe UI updates
+    analysis_finished = pyqtSignal(dict)
+    analysis_failed = pyqtSignal(str)
     
     def __init__(self) -> None:
         """Initialize the overlay window with transparent flags and UI setup."""
@@ -168,17 +172,59 @@ class OverlayWindow(QMainWindow):
         layout.addWidget(self.title_label, stretch=1)
         
         # Minimize button
-        minimize_btn = QPushButton("−")
+        minimize_btn = QPushButton("━")
         minimize_btn.setObjectName("controlButton")
+        minimize_btn.setFixedSize(32, 32)
         minimize_btn.clicked.connect(self.toggle_minimize)
-        minimize_btn.setToolTip("Minimize overlay")
+        minimize_btn.setToolTip("최소화")
+        minimize_btn.setStyleSheet("""
+            QPushButton#controlButton {
+                background-color: rgba(30, 30, 45, 200);
+                color: rgba(184, 184, 208, 255);
+                font-family: 'Consolas', 'Courier New', monospace;
+                font-size: 16px;
+                font-weight: bold;
+                border: 2px solid rgba(0, 240, 255, 0.3);
+                border-radius: 4px;
+                padding: 0px;
+            }
+            QPushButton#controlButton:hover {
+                background-color: rgba(0, 240, 255, 255);
+                color: rgba(8, 8, 14, 255);
+                border: 2px solid rgba(0, 240, 255, 1.0);
+            }
+            QPushButton#controlButton:pressed {
+                background-color: rgba(0, 200, 220, 255);
+            }
+        """)
         layout.addWidget(minimize_btn)
         
         # Close button
-        close_btn = QPushButton("×")
+        close_btn = QPushButton("✕")
         close_btn.setObjectName("closeButton")
+        close_btn.setFixedSize(32, 32)
         close_btn.clicked.connect(self.close)
-        close_btn.setToolTip("Close overlay")
+        close_btn.setToolTip("닫기")
+        close_btn.setStyleSheet("""
+            QPushButton#closeButton {
+                background-color: rgba(30, 30, 45, 200);
+                color: rgba(184, 184, 208, 255);
+                font-family: 'Consolas', 'Courier New', monospace;
+                font-size: 16px;
+                font-weight: bold;
+                border: 2px solid rgba(255, 0, 229, 0.3);
+                border-radius: 4px;
+                padding: 0px;
+            }
+            QPushButton#closeButton:hover {
+                background-color: rgba(255, 50, 50, 255);
+                color: #FFFFFF;
+                border: 2px solid rgba(255, 50, 50, 1.0);
+            }
+            QPushButton#closeButton:pressed {
+                background-color: rgba(220, 30, 30, 255);
+            }
+        """)
         layout.addWidget(close_btn)
         
         return header
@@ -205,7 +251,7 @@ class OverlayWindow(QMainWindow):
         layout.setSpacing(0)
         
         # Recommendations button
-        self.recommendations_tab_btn = QPushButton("📊 Recommendations")
+        self.recommendations_tab_btn = QPushButton("📊 추천")
         self.recommendations_tab_btn.setObjectName("tabButton")
         self.recommendations_tab_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.recommendations_tab_btn.clicked.connect(lambda: self.switch_panel(0))
@@ -213,7 +259,7 @@ class OverlayWindow(QMainWindow):
         self.recommendations_tab_btn.setChecked(True)
         
         # Captured Cards button
-        self.captured_cards_tab_btn = QPushButton("📋 Captured Cards")
+        self.captured_cards_tab_btn = QPushButton("📋 캡처된 카드")
         self.captured_cards_tab_btn.setObjectName("tabButton")
         self.captured_cards_tab_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.captured_cards_tab_btn.clicked.connect(lambda: self.switch_panel(1))
@@ -268,7 +314,7 @@ class OverlayWindow(QMainWindow):
         recommendations_placeholder.setObjectName("recommendationsPlaceholder")
         placeholder_layout = QVBoxLayout(recommendations_placeholder)
         placeholder_layout.setContentsMargins(20, 20, 20, 20)
-        placeholder_label = QLabel("RECOMMENDATIONS PANEL\n(will be initialized by main.py)")
+        placeholder_label = QLabel("추천 패널\n(main.py에서 초기화됩니다)")
         placeholder_label.setObjectName("titleLabel")
         placeholder_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         placeholder_layout.addWidget(placeholder_label)
@@ -279,7 +325,7 @@ class OverlayWindow(QMainWindow):
         captured_placeholder.setObjectName("capturedPlaceholder")
         captured_layout = QVBoxLayout(captured_placeholder)
         captured_layout.setContentsMargins(20, 20, 20, 20)
-        captured_label = QLabel("CAPTURED CARDS PANEL\n(will be initialized by main.py)")
+        captured_label = QLabel("캡처된 카드 패널\n(main.py에서 초기화됩니다)")
         captured_label.setObjectName("titleLabel")
         captured_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         captured_layout.addWidget(captured_label)
@@ -305,7 +351,7 @@ class OverlayWindow(QMainWindow):
         layout.setSpacing(0)
         
         # Status label
-        self.status_label = QLabel("● READY")
+        self.status_label = QLabel("● 준비됨")
         self.status_label.setObjectName("statusLabel")
         layout.addWidget(self.status_label, stretch=1)
         
@@ -314,11 +360,16 @@ class OverlayWindow(QMainWindow):
         self.timestamp_label.setObjectName("timestampLabel")
         layout.addWidget(self.timestamp_label)
         
-        # Resize indicator (visual cue)
-        resize_indicator = QLabel("⋰")
-        resize_indicator.setObjectName("resizeIndicator")
-        resize_indicator.setToolTip("Drag to resize")
-        layout.addWidget(resize_indicator)
+        # Add QSizeGrip for resizing
+        size_grip = QSizeGrip(self)
+        size_grip.setFixedSize(16, 16)
+        size_grip.setStyleSheet("""
+            QSizeGrip {
+                background-color: transparent;
+                image: none;
+            }
+        """)
+        layout.addWidget(size_grip)
         
         return footer
     
@@ -417,7 +468,7 @@ class OverlayWindow(QMainWindow):
         self.recommendations_tab_btn.setChecked(index == 0)
         self.captured_cards_tab_btn.setChecked(index == 1)
         
-        panel_names = ["Recommendations", "Captured Cards"]
+        panel_names = ["추천", "캡처된 카드"]
         logger.info(f"Switched to {panel_names[index]} panel")
     
     def set_panels(self, recommendation_panel, captured_cards_panel) -> None:
@@ -440,6 +491,18 @@ class OverlayWindow(QMainWindow):
         self.panel_stack.setCurrentIndex(0)
         
         logger.info("Panels set successfully")
+    
+    def refresh(self) -> None:
+        """
+        Refresh the recommendations panel.
+        
+        Called by hotkey manager when refresh hotkey is pressed.
+        """
+        if self.recommendation_panel is not None:
+            self.recommendation_panel.refresh_recommendations()
+            logger.info("Recommendations refreshed via hotkey")
+        else:
+            logger.warning("Cannot refresh: recommendation_panel not set")
     
     # ========== Drag Functionality ==========
     
@@ -506,9 +569,10 @@ class OverlayWindow(QMainWindow):
         if hasattr(self, 'status_timer'):
             self.status_timer.stop()
         
-        # Save window position/size to config (future enhancement)
-        # For now, just accept the close
         event.accept()
+        
+        from PyQt6.QtWidgets import QApplication
+        QApplication.quit()
     
     def showEvent(self, event) -> None:
         """
@@ -519,7 +583,7 @@ class OverlayWindow(QMainWindow):
         """
         super().showEvent(event)
         logger.info("Overlay window shown")
-        self.update_status("READY")
+        self.update_status("준비됨")
     
     def hideEvent(self, event) -> None:
         """
