@@ -1,135 +1,152 @@
 """
 QSS Stylesheets for Hearthstone Deck Helper Overlay
 
-Neo-brutalist gaming aesthetic with sharp geometric elements,
-high-contrast neon accents, and dramatic depth.
+Warm Cozy aesthetic with soft creams, peach tones, and terracotta accents.
+Light mode design with rounded corners and gentle shadows.
 """
 
-# Color palette: Deep space blacks with electric cyan/magenta accents
 COLORS = {
-    "bg_primary": "rgba(12, 12, 18, 235)",          # Deep space black
-    "bg_secondary": "rgba(18, 18, 28, 245)",        # Slightly lighter
-    "bg_header": "rgba(8, 8, 14, 255)",             # Darkest header
-    "bg_footer": "rgba(15, 15, 22, 255)",           # Footer
-    "accent_cyan": "#00F0FF",                        # Electric cyan
-    "accent_magenta": "#FF00E5",                     # Hot magenta
-    "accent_yellow": "#FFE600",                      # Warning yellow
-    "text_primary": "#FFFFFF",                       # Pure white
-    "text_secondary": "#B8B8D0",                     # Muted lavender
-    "border_primary": "rgba(0, 240, 255, 0.6)",     # Cyan glow
-    "border_secondary": "rgba(255, 0, 229, 0.4)",   # Magenta glow
-    "shadow_deep": "rgba(0, 0, 0, 0.8)",            # Deep shadow
+    "bg_primary": "#FDF8F3",              # Warm cream (main background)
+    "bg_secondary": "#FFFFFF",             # Pure white (cards, panels)
+    "bg_header": "#FAF5F0",                # Slightly warmer cream (header)
+    "bg_footer": "#F5EDE6",                # Soft beige (footer)
+    "bg_hover": "#FFF5EE",                 # Light peach (hover states)
+    "bg_active": "#FFE8DB",                # Peach highlight (active states)
+    
+    "accent_primary": "#E07A5F",           # Terracotta (main accent, buttons)
+    "accent_secondary": "#81B29A",         # Sage green (secondary accent)
+    "accent_tertiary": "#F2CC8F",          # Warm gold/mustard (highlights)
+    
+    "text_primary": "#3D405B",             # Dark slate (main text)
+    "text_secondary": "#6B7280",           # Gray (secondary text)
+    "text_muted": "#9CA3AF",               # Light gray (hints, placeholders)
+    "text_inverse": "#FFFFFF",             # White (on colored backgrounds)
+    
+    "border_primary": "#E5DDD5",           # Soft warm gray (borders)
+    "border_secondary": "#D1C4B8",         # Darker warm gray (emphasized)
+    "border_focus": "#E07A5F",             # Terracotta (focus states)
+    
+    "shadow": "rgba(61, 64, 91, 0.08)",    # Soft shadow
+    "shadow_hover": "rgba(61, 64, 91, 0.12)",
+    
+    "success": "#81B29A",                  # Sage green
+    "warning": "#F2CC8F",                  # Warm gold
+    "error": "#E07A5F",                    # Terracotta
+    "info": "#7EB8DA",                     # Soft blue
+    
+    "rarity_common": "#9CA3AF",            # Gray
+    "rarity_rare": "#7EB8DA",              # Soft blue
+    "rarity_epic": "#B794C7",              # Soft purple
+    "rarity_legendary": "#F2CC8F",         # Warm gold
+}
+
+FONTS = {
+    "heading": "'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif",
+    "body": "'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif",
 }
 
 OVERLAY_STYLESHEET = f"""
-/* Main Window - Neo-brutalist container with dramatic borders */
+/* ==================== MAIN WINDOW ==================== */
 QMainWindow {{
     background-color: {COLORS['bg_primary']};
-    border: 3px solid {COLORS['border_primary']};
-    border-radius: 0px;  /* Sharp corners for brutalist feel */
+    border: 1px solid {COLORS['border_primary']};
+    border-radius: 16px;
 }}
 
-/* Header - Command center aesthetic */
+/* ==================== HEADER ==================== */
 QWidget#headerWidget {{
-    background: qlineargradient(
-        x1:0, y1:0, x2:1, y2:0,
-        stop:0 {COLORS['bg_header']},
-        stop:0.5 rgba(8, 8, 14, 255),
-        stop:1 rgba(18, 8, 24, 255)
-    );
-    border-bottom: 2px solid {COLORS['accent_cyan']};
-    min-height: 50px;
-    max-height: 50px;
+    background-color: {COLORS['bg_header']};
+    border-bottom: 1px solid {COLORS['border_primary']};
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    min-height: 48px;
+    max-height: 48px;
 }}
 
-/* Title Label - Bold, geometric */
 QLabel#titleLabel {{
-    color: {COLORS['accent_cyan']};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 18px;
-    font-weight: bold;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    padding: 15px 20px;
+    color: {COLORS['text_primary']};
+    font-family: {FONTS['heading']};
+    font-size: 16px;
+    font-weight: 700;
+    padding: 12px 16px;
     background-color: transparent;
 }}
 
-/* Control Buttons - Sharp geometric buttons */
+/* ==================== CONTROL BUTTONS ==================== */
 QPushButton#controlButton {{
-    background-color: rgba(30, 30, 45, 200);
-    color: {COLORS['text_primary']};
-    border: 2px solid {COLORS['border_primary']};
-    border-radius: 0px;
-    min-width: 40px;
-    max-width: 40px;
-    min-height: 40px;
-    max-height: 40px;
-    font-size: 18px;
-    font-weight: bold;
-    margin: 5px;
+    background-color: transparent;
+    color: {COLORS['text_secondary']};
+    font-family: {FONTS['body']};
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 8px;
+    min-width: 32px;
+    max-width: 32px;
+    min-height: 32px;
+    max-height: 32px;
+    margin: 8px 4px;
 }}
 
 QPushButton#controlButton:hover {{
-    background-color: {COLORS['accent_cyan']};
-    color: {COLORS['bg_header']};
-    border: 2px solid {COLORS['accent_magenta']};
-    box-shadow: 0 0 20px {COLORS['border_primary']};
+    background-color: {COLORS['bg_hover']};
+    color: {COLORS['text_primary']};
 }}
 
 QPushButton#controlButton:pressed {{
-    background-color: {COLORS['accent_magenta']};
-    border: 2px solid {COLORS['accent_cyan']};
+    background-color: {COLORS['bg_active']};
 }}
 
-/* Close button - Danger state */
 QPushButton#closeButton {{
-    background-color: rgba(30, 30, 45, 200);
-    color: {COLORS['text_primary']};
-    border: 2px solid rgba(255, 50, 50, 0.6);
-    border-radius: 0px;
-    min-width: 40px;
-    max-width: 40px;
-    min-height: 40px;
-    max-height: 40px;
-    font-size: 18px;
-    font-weight: bold;
-    margin: 5px;
+    background-color: transparent;
+    color: {COLORS['text_secondary']};
+    font-family: {FONTS['body']};
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 8px;
+    min-width: 32px;
+    max-width: 32px;
+    min-height: 32px;
+    max-height: 32px;
+    margin: 8px 4px;
 }}
 
 QPushButton#closeButton:hover {{
-    background-color: rgba(255, 50, 50, 0.9);
-    color: #FFFFFF;
-    border: 2px solid {COLORS['accent_yellow']};
-    box-shadow: 0 0 20px rgba(255, 50, 50, 0.8);
+    background-color: #FECACA;
+    color: #DC2626;
 }}
 
-/* Content Area - Deep space with subtle grid */
+QPushButton#closeButton:pressed {{
+    background-color: #FCA5A5;
+}}
+
+/* ==================== CONTENT AREA ==================== */
 QScrollArea {{
     background-color: {COLORS['bg_primary']};
     border: none;
-    border-top: 1px solid rgba(0, 240, 255, 0.2);
-    border-bottom: 1px solid rgba(0, 240, 255, 0.2);
 }}
 
 QScrollArea > QWidget > QWidget {{
     background-color: transparent;
 }}
 
-/* Scrollbar - Neon accent */
+/* ==================== SCROLLBAR ==================== */
 QScrollBar:vertical {{
-    background-color: rgba(20, 20, 30, 200);
-    width: 12px;
-    border-left: 1px solid {COLORS['border_primary']};
+    background-color: {COLORS['bg_primary']};
+    width: 8px;
+    border-radius: 4px;
+    margin: 4px;
 }}
 
 QScrollBar::handle:vertical {{
-    background-color: {COLORS['accent_cyan']};
-    min-height: 30px;
-    border-radius: 0px;
+    background-color: {COLORS['border_secondary']};
+    min-height: 40px;
+    border-radius: 4px;
 }}
 
 QScrollBar::handle:vertical:hover {{
-    background-color: {COLORS['accent_magenta']};
+    background-color: {COLORS['accent_primary']};
 }}
 
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
@@ -140,446 +157,303 @@ QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{
     background: none;
 }}
 
-/* Footer - Status bar with gradient */
+/* ==================== FOOTER ==================== */
 QWidget#footerWidget {{
-    background: qlineargradient(
-        x1:0, y1:0, x2:1, y2:0,
-        stop:0 {COLORS['bg_footer']},
-        stop:1 rgba(15, 15, 22, 255)
-    );
-    border-top: 2px solid {COLORS['border_secondary']};
-    min-height: 35px;
-    max-height: 35px;
+    background-color: {COLORS['bg_footer']};
+    border-top: 1px solid {COLORS['border_primary']};
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    min-height: 36px;
+    max-height: 36px;
 }}
 
-/* Status Labels - Monospace tech aesthetic */
 QLabel#statusLabel {{
     color: {COLORS['text_secondary']};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 11px;
-    padding: 8px 15px;
+    font-family: {FONTS['body']};
+    font-size: 12px;
+    padding: 8px 16px;
     background-color: transparent;
 }}
 
 QLabel#timestampLabel {{
-    color: {COLORS['accent_cyan']};
-    font-family: 'Consolas', 'Courier New', monospace;
+    color: {COLORS['text_muted']};
+    font-family: {FONTS['body']};
     font-size: 11px;
-    padding: 8px 15px;
+    padding: 8px 16px;
     background-color: transparent;
 }}
 
-/* Placeholder content - Grid pattern background */
-QWidget#contentPlaceholder {{
-    background-color: {COLORS['bg_secondary']};
-    background-image: 
-        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
-    background-size: 20px 20px;
-}}
-
-/* Resize handle indicator (visual only) */
-QLabel#resizeIndicator {{
-    color: {COLORS['border_primary']};
-    font-size: 16px;
-    padding: 5px;
+/* ==================== TAB BUTTONS ==================== */
+QPushButton#tabButton {{
     background-color: transparent;
-}}
-
-/* === DECK WIDGET STYLES === */
-
-/* Card Widget - Individual card display */
-CardWidget {{
-    background-color: transparent;
-}}
-
-/* Mana Curve Container */
-QWidget#manaCurveContainer {{
-    background-color: {COLORS['bg_secondary']};
-    border: 2px solid {COLORS['border_primary']};
-    border-radius: 0px;
-}}
-
-/* Deck Header - Bold title section */
-QFrame#deckHeader {{
-    background: qlineargradient(
-        x1:0, y1:0, x2:1, y2:0,
-        stop:0 {COLORS['bg_header']},
-        stop:0.5 rgba(18, 8, 24, 255),
-        stop:1 {COLORS['bg_header']}
-    );
-    border: 2px solid {COLORS['border_primary']};
-    border-radius: 0px;
-}}
-
-/* Deck Footer - Stats and actions */
-QFrame#deckFooter {{
-    background: qlineargradient(
-        x1:0, y1:0, x2:1, y2:0,
-        stop:0 {COLORS['bg_footer']},
-        stop:1 {COLORS['bg_secondary']}
-    );
-    border: 2px solid {COLORS['border_secondary']};
-    border-radius: 0px;
-}}
-
-/* Card Grid Scroll Area */
-QScrollArea#cardGridScroll {{
-    background-color: {COLORS['bg_secondary']};
-    border: 2px solid {COLORS['border_primary']};
-    border-radius: 0px;
-}}
-
-/* Deck Stats Labels */
-QLabel#deckTitle {{
-    color: {COLORS['accent_cyan']};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 16px;
-    font-weight: bold;
-    letter-spacing: 1px;
-}}
-
-QLabel#deckClass {{
-    color: {COLORS['accent_magenta']};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 14px;
-    font-weight: bold;
-    letter-spacing: 2px;
-}}
-
-QLabel#winRate {{
-    color: rgba(0, 255, 100, 255);
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 12px;
-    font-weight: bold;
-}}
-
-QLabel#winRateLow {{
-    color: rgba(255, 100, 100, 255);
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 12px;
-    font-weight: bold;
-}}
-
-QLabel#dustCost {{
-    color: {COLORS['accent_yellow']};
-    font-family: 'Consolas', 'Courier New', monospace;
+    color: {COLORS['text_secondary']};
+    font-family: {FONTS['body']};
     font-size: 13px;
-    font-weight: bold;
-}}
-
-/* Copy Deck Code Button - Electric action button */
-QPushButton#copyDeckButton {{
-    background-color: {COLORS['accent_cyan']};
-    color: {COLORS['bg_header']};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    border: 2px solid {COLORS['accent_cyan']};
-    border-radius: 0px;
-    padding: 8px 20px;
-}}
-
-QPushButton#copyDeckButton:hover {{
-    background-color: {COLORS['accent_magenta']};
-    border: 2px solid {COLORS['accent_magenta']};
-    color: #FFFFFF;
-    box-shadow: 0 0 15px {COLORS['border_secondary']};
-}}
-
-QPushButton#copyDeckButton:pressed {{
-    background-color: {COLORS['accent_yellow']};
-    border: 2px solid {COLORS['accent_yellow']};
-}}
-
-/* Card Badge Styles */
-QLabel#manaBadge {{
-    background-color: rgba(0, 150, 255, 255);
-    color: #FFFFFF;
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 16px;
-    font-weight: bold;
-    border: 2px solid {COLORS['accent_cyan']};
-    border-radius: 0px;
-}}
-
-QLabel#quantityBadge {{
-    background-color: {COLORS['accent_magenta']};
-    color: #FFFFFF;
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 14px;
-    font-weight: bold;
-    border: 2px solid {COLORS['accent_magenta']};
-    border-radius: 0px;
-}}
-
-/* === RECOMMENDATION PANEL STYLES === */
-
-/* Recommendation Panel Container */
-RecommendationPanel {{
-    background-color: {COLORS['bg_primary']};
-}}
-
-/* Recommendation Card - Compact deck overview */
-DeckRecommendationCard {{
-    background: qlineargradient(
-        x1:0, y1:0, x2:1, y2:1,
-        stop:0 rgba(18, 18, 28, 245),
-        stop:1 rgba(25, 25, 38, 245)
-    );
-    border: 2px solid {COLORS['border_primary']};
-    border-radius: 0px;
-}}
-
-DeckRecommendationCard:hover {{
-    border: 3px solid {COLORS['accent_cyan']};
-    background: qlineargradient(
-        x1:0, y1:0, x2:1, y2:1,
-        stop:0 rgba(25, 25, 38, 255),
-        stop:1 rgba(30, 30, 45, 255)
-    );
-}}
-
-/* Circular Progress Widget */
-CircularProgressWidget {{
-    background-color: transparent;
-}}
-
-/* Rank Badge Widget */
-RankBadgeWidget {{
-    background-color: transparent;
-}}
-
-/* Missing Cards Widget */
-MissingCardsWidget {{
-    background-color: {COLORS['bg_secondary']};
-    border: 2px solid {COLORS['border_secondary']};
-    border-radius: 0px;
-}}
-
-/* Recommendation Panel Header */
-QFrame#recommendationHeader {{
-    background: qlineargradient(
-        x1:0, y1:0, x2:1, y2:0,
-        stop:0 {COLORS['bg_header']},
-        stop:0.5 rgba(18, 8, 24, 255),
-        stop:1 {COLORS['bg_header']}
-    );
-    border-bottom: 2px solid {COLORS['accent_cyan']};
-}}
-
-/* Recommendation Panel Footer (Filters) */
-QFrame#recommendationFooter {{
-    background: qlineargradient(
-        x1:0, y1:0, x2:1, y2:0,
-        stop:0 {COLORS['bg_footer']},
-        stop:1 {COLORS['bg_secondary']}
-    );
-    border-top: 2px solid {COLORS['border_secondary']};
-}}
-
-/* Filter Controls */
-QComboBox#classFilter {{
-    background-color: rgba(30, 30, 45, 200);
-    color: {COLORS['text_primary']};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 10px;
-    border: 2px solid {COLORS['border_primary']};
-    border-radius: 0px;
-    padding: 4px 8px;
-}}
-
-QComboBox#classFilter::drop-down {{
+    font-weight: 500;
     border: none;
+    border-bottom: 2px solid transparent;
+    padding: 10px 16px;
+    margin: 0;
 }}
 
-QComboBox#classFilter QAbstractItemView {{
-    background-color: rgba(30, 30, 45, 255);
+QPushButton#tabButton:hover {{
+    background-color: {COLORS['bg_hover']};
     color: {COLORS['text_primary']};
-    selection-background-color: {COLORS['accent_cyan']};
-    selection-color: {COLORS['bg_header']};
 }}
 
-QSlider#missingSlider::groove:horizontal {{
-    background: rgba(40, 40, 55, 255);
-    height: 6px;
-    border-radius: 0px;
+QPushButton#tabButton:checked {{
+    color: {COLORS['accent_primary']};
+    border-bottom: 2px solid {COLORS['accent_primary']};
+    background-color: transparent;
 }}
 
-QSlider#missingSlider::handle:horizontal {{
-    background: {COLORS['accent_cyan']};
-    width: 14px;
-    height: 14px;
-    margin: -4px 0;
-    border-radius: 0px;
-    border: 2px solid {COLORS['accent_cyan']};
-}}
-
-QSlider#missingSlider::handle:horizontal:hover {{
-    background: {COLORS['accent_magenta']};
-    border: 2px solid {COLORS['accent_magenta']};
-}}
-
-/* Refresh Button */
-QPushButton#refreshButton {{
-    background-color: {COLORS['accent_cyan']};
-    color: {COLORS['bg_header']};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    border: 2px solid {COLORS['accent_cyan']};
-    border-radius: 0px;
-    padding: 6px 16px;
-}}
-
-QPushButton#refreshButton:hover {{
-    background-color: {COLORS['accent_magenta']};
-    border: 2px solid {COLORS['accent_magenta']};
-    color: #FFFFFF;
-}}
-
-QPushButton#refreshButton:pressed {{
-    background-color: {COLORS['accent_yellow']};
-    border: 2px solid {COLORS['accent_yellow']};
-}}
-
-/* Apply Filters Button */
-QPushButton#applyFiltersButton {{
-    background-color: {COLORS['accent_magenta']};
-    color: #FFFFFF;
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 10px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    border: 2px solid {COLORS['accent_magenta']};
-    border-radius: 0px;
-    padding: 6px 16px;
-}}
-
-QPushButton#applyFiltersButton:hover {{
-    background-color: {COLORS['accent_yellow']};
-    border: 2px solid {COLORS['accent_yellow']};
-    color: {COLORS['bg_header']};
-}}
-
-/* View Details Button */
-QPushButton#viewDetailsButton {{
-    background-color: {COLORS['accent_cyan']};
-    color: {COLORS['bg_header']};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 10px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    border: 2px solid {COLORS['accent_cyan']};
-    border-radius: 0px;
-}}
-
-QPushButton#viewDetailsButton:hover {{
-    background-color: {COLORS['accent_magenta']};
-    border: 2px solid {COLORS['accent_magenta']};
-    color: #FFFFFF;
-}}
-
-QPushButton#viewDetailsButton:pressed {{
-    background-color: {COLORS['accent_yellow']};
-    border: 2px solid {COLORS['accent_yellow']};
-}}
-
-/* Recommendation Labels */
-QLabel#recommendationTitle {{
-    color: {COLORS['accent_cyan']};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 14px;
-    font-weight: bold;
-    letter-spacing: 2px;
-}}
-
-QLabel#deckNameLabel {{
-    color: {COLORS['accent_cyan']};
-    font-family: 'Consolas', 'Courier New', monospace;
+/* ==================== PRIMARY BUTTONS ==================== */
+QPushButton#primaryButton {{
+    background-color: {COLORS['accent_primary']};
+    color: {COLORS['text_inverse']};
+    font-family: {FONTS['body']};
     font-size: 13px;
-    font-weight: bold;
-    letter-spacing: 1px;
-}}
-
-QLabel#classLabel {{
-    color: {COLORS['accent_magenta']};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 10px;
-    font-weight: bold;
-    letter-spacing: 2px;
-}}
-
-QLabel#coverageLabel {{
-    color: {COLORS['text_secondary']};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 8px;
-    letter-spacing: 1px;
-}}
-
-QLabel#missingCardsLabel {{
-    color: rgba(255, 150, 0, 255);
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 10px;
-    font-weight: bold;
-}}
-
-QLabel#dustCostLabel {{
-    color: {COLORS['accent_yellow']};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 10px;
-    font-weight: bold;
-}}
-
-QLabel#winRateLabel {{
-    color: {COLORS['text_secondary']};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 9px;
-}}
-
-/* Loading/Error States */
-QLabel#loadingLabel {{
-    color: {COLORS['accent_cyan']};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 12px;
-    padding: 40px;
-}}
-
-QLabel#errorLabel {{
-    color: rgba(255, 100, 100, 255);
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 12px;
-    padding: 20px;
-}}
-
-QLabel#noResultsLabel {{
-    color: rgba(255, 150, 0, 255);
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 12px;
-    padding: 40px;
-}}
-"""
-
-# Alternative theme: Organic/Natural (for future use)
-ORGANIC_THEME = """
-/* Warm, earthy tones with soft gradients */
-QMainWindow {
-    background-color: rgba(45, 35, 30, 230);
-    border: 2px solid rgba(120, 90, 70, 180);
-    border-radius: 15px;
-}
-"""
-
-# Alternative theme: Luxury/Refined (for future use)
-LUXURY_THEME = """
-/* Gold accents on deep navy */
-QMainWindow {
-    background-color: rgba(15, 20, 35, 240);
-    border: 2px solid rgba(200, 170, 100, 200);
+    font-weight: 600;
+    border: none;
     border-radius: 8px;
-}
+    padding: 8px 16px;
+}}
+
+QPushButton#primaryButton:hover {{
+    background-color: #C96A52;
+}}
+
+QPushButton#primaryButton:pressed {{
+    background-color: #B55D47;
+}}
+
+QPushButton#primaryButton:disabled {{
+    background-color: {COLORS['border_primary']};
+    color: {COLORS['text_muted']};
+}}
+
+/* ==================== SECONDARY BUTTONS ==================== */
+QPushButton#secondaryButton {{
+    background-color: {COLORS['bg_secondary']};
+    color: {COLORS['text_primary']};
+    font-family: {FONTS['body']};
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid {COLORS['border_primary']};
+    border-radius: 8px;
+    padding: 8px 16px;
+}}
+
+QPushButton#secondaryButton:hover {{
+    background-color: {COLORS['bg_hover']};
+    border-color: {COLORS['border_secondary']};
+}}
+
+QPushButton#secondaryButton:pressed {{
+    background-color: {COLORS['bg_active']};
+}}
+
+/* ==================== ICON BUTTONS ==================== */
+QPushButton#iconButton {{
+    background-color: transparent;
+    color: {COLORS['text_secondary']};
+    font-family: {FONTS['body']};
+    font-size: 16px;
+    border: 1px solid {COLORS['border_primary']};
+    border-radius: 8px;
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 36px;
+    max-height: 36px;
+}}
+
+QPushButton#iconButton:hover {{
+    background-color: {COLORS['bg_hover']};
+    border-color: {COLORS['border_secondary']};
+    color: {COLORS['text_primary']};
+}}
+
+/* ==================== CARDS ==================== */
+QFrame#card {{
+    background-color: {COLORS['bg_secondary']};
+    border: 1px solid {COLORS['border_primary']};
+    border-radius: 12px;
+}}
+
+QFrame#card:hover {{
+    border-color: {COLORS['accent_primary']};
+    background-color: {COLORS['bg_hover']};
+}}
+
+/* ==================== INPUT FIELDS ==================== */
+QLineEdit {{
+    background-color: {COLORS['bg_secondary']};
+    color: {COLORS['text_primary']};
+    font-family: {FONTS['body']};
+    font-size: 13px;
+    border: 1px solid {COLORS['border_primary']};
+    border-radius: 8px;
+    padding: 10px 12px;
+}}
+
+QLineEdit:focus {{
+    border-color: {COLORS['accent_primary']};
+    outline: none;
+}}
+
+QLineEdit::placeholder {{
+    color: {COLORS['text_muted']};
+}}
+
+/* ==================== COMBO BOX ==================== */
+QComboBox {{
+    background-color: {COLORS['bg_secondary']};
+    color: {COLORS['text_primary']};
+    font-family: {FONTS['body']};
+    font-size: 12px;
+    border: 1px solid {COLORS['border_primary']};
+    border-radius: 8px;
+    padding: 6px 12px;
+}}
+
+QComboBox::drop-down {{
+    border: none;
+    width: 20px;
+}}
+
+QComboBox::down-arrow {{
+    width: 0;
+    height: 0;
+}}
+
+QComboBox QAbstractItemView {{
+    background-color: {COLORS['bg_secondary']};
+    color: {COLORS['text_primary']};
+    selection-background-color: {COLORS['bg_active']};
+    selection-color: {COLORS['text_primary']};
+    border: 1px solid {COLORS['border_primary']};
+    border-radius: 8px;
+}}
+
+/* ==================== SLIDER ==================== */
+QSlider::groove:horizontal {{
+    background: {COLORS['border_primary']};
+    height: 4px;
+    border-radius: 2px;
+}}
+
+QSlider::handle:horizontal {{
+    background: {COLORS['accent_primary']};
+    width: 16px;
+    height: 16px;
+    margin: -6px 0;
+    border-radius: 8px;
+}}
+
+QSlider::handle:horizontal:hover {{
+    background: #C96A52;
+}}
+
+/* ==================== TEXT BROWSER ==================== */
+QTextBrowser {{
+    background-color: {COLORS['bg_secondary']};
+    color: {COLORS['text_primary']};
+    font-family: {FONTS['body']};
+    font-size: 13px;
+    border: 1px solid {COLORS['border_primary']};
+    border-radius: 8px;
+    padding: 12px;
+}}
+
+/* ==================== LABELS ==================== */
+QLabel#sectionTitle {{
+    color: {COLORS['text_primary']};
+    font-family: {FONTS['heading']};
+    font-size: 15px;
+    font-weight: 600;
+}}
+
+QLabel#cardTitle {{
+    color: {COLORS['text_primary']};
+    font-family: {FONTS['heading']};
+    font-size: 14px;
+    font-weight: 600;
+}}
+
+QLabel#subtitle {{
+    color: {COLORS['text_secondary']};
+    font-family: {FONTS['body']};
+    font-size: 12px;
+}}
+
+QLabel#badge {{
+    background-color: {COLORS['bg_active']};
+    color: {COLORS['accent_primary']};
+    font-family: {FONTS['body']};
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px;
+    padding: 2px 6px;
+}}
+
+QLabel#successBadge {{
+    background-color: #D1FAE5;
+    color: #065F46;
+    font-family: {FONTS['body']};
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px;
+    padding: 2px 6px;
+}}
+
+QLabel#warningBadge {{
+    background-color: #FEF3C7;
+    color: #92400E;
+    font-family: {FONTS['body']};
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px;
+    padding: 2px 6px;
+}}
+
+QLabel#errorBadge {{
+    background-color: #FEE2E2;
+    color: #991B1B;
+    font-family: {FONTS['body']};
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px;
+    padding: 2px 6px;
+}}
+
+/* ==================== DIALOGS ==================== */
+QDialog {{
+    background-color: {COLORS['bg_primary']};
+    border-radius: 16px;
+}}
+
+QListWidget {{
+    background-color: {COLORS['bg_secondary']};
+    color: {COLORS['text_primary']};
+    border: 1px solid {COLORS['border_primary']};
+    border-radius: 8px;
+    font-family: {FONTS['body']};
+    font-size: 13px;
+}}
+
+QListWidget::item {{
+    padding: 10px;
+    border-bottom: 1px solid {COLORS['border_primary']};
+}}
+
+QListWidget::item:selected {{
+    background-color: {COLORS['bg_active']};
+    color: {COLORS['text_primary']};
+}}
+
+QListWidget::item:hover {{
+    background-color: {COLORS['bg_hover']};
+}}
 """
 
 
@@ -588,14 +462,9 @@ def get_stylesheet(theme: str = "default") -> str:
     Get stylesheet by theme name.
     
     Args:
-        theme: Theme name ('default', 'organic', 'luxury')
+        theme: Theme name ('default' for warm cozy light theme)
         
     Returns:
         QSS stylesheet string
     """
-    themes = {
-        "default": OVERLAY_STYLESHEET,
-        "organic": ORGANIC_THEME,
-        "luxury": LUXURY_THEME,
-    }
-    return themes.get(theme, OVERLAY_STYLESHEET)
+    return OVERLAY_STYLESHEET

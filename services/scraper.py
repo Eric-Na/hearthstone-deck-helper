@@ -106,12 +106,22 @@ class HSReplayScraper:
         self._session.headers.update(
             {
                 "User-Agent": (
-                    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                    "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 "
-                    "HearthstoneDeckHelper/0.1 (+https://localhost/)"
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
                 ),
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                "Accept-Language": "en-US,en;q=0.9",
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+                "Accept-Language": "en-US,en;q=0.9,ko;q=0.8",
+                "Accept-Encoding": "gzip, deflate, br",
+                "Cache-Control": "no-cache",
+                "Pragma": "no-cache",
+                "Sec-Ch-Ua": '"Chromium";v="122", "Not(A:Brand";v="24", "Google Chrome";v="122"',
+                "Sec-Ch-Ua-Mobile": "?0",
+                "Sec-Ch-Ua-Platform": '"Windows"',
+                "Sec-Fetch-Dest": "document",
+                "Sec-Fetch-Mode": "navigate",
+                "Sec-Fetch-Site": "none",
+                "Sec-Fetch-User": "?1",
+                "Upgrade-Insecure-Requests": "1",
             }
         )
 
@@ -166,8 +176,16 @@ class HSReplayScraper:
             return cached[:limit]
 
         url = self._build_meta_url(format_norm, rank_norm, class_norm)
-        html = self._fetch_page(url)
-        decks = self._parse_deck_list(html)
+        try:
+            html = self._fetch_page(url)
+            decks = self._parse_deck_list(html)
+        except Exception as e:
+            logger.error(f"Failed to fetch meta decks: {e}")
+            expired_cache = self._load_from_cache_ignore_expiry(cache_key)
+            if expired_cache:
+                logger.info("Using expired cache data as fallback")
+                return expired_cache[:limit]
+            raise
 
         # Normalize/enrich output with required fields.
         out: List[Dict[str, Any]] = []
@@ -299,6 +317,21 @@ class HSReplayScraper:
                 return data
         except Exception as e:
             logger.warning("Failed to load cache %s: %s", path, e)
+        return None
+
+    def _load_from_cache_ignore_expiry(self, key: str) -> Optional[List[Dict]]:
+        path = self._get_cache_path(key)
+        if not path.exists():
+            return None
+
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            data = payload.get("data")
+            if isinstance(data, list):
+                logger.info("Cache hit (expired, fallback): %s", path.name)
+                return data
+        except Exception as e:
+            logger.warning("Failed to load expired cache %s: %s", path, e)
         return None
 
     def _save_to_cache(self, key: str, data: List[Dict]) -> None:

@@ -49,7 +49,7 @@ from models.database import Database
 from models.card import Card
 from services.collection_manager import CollectionManager
 from services.image_service import ImageService
-from services.scraper import HSReplayScraper
+
 from services.deck_analyzer import DeckAnalyzer
 from services.ocr_engine import OCREngine
 from ui.overlay import OverlayWindow
@@ -219,55 +219,6 @@ def setup() -> int:
         return 1
 
 
-def refresh_meta() -> int:
-    """
-    Refresh meta deck data from HSReplay.
-    
-    Fetches current meta decks and saves to meta_decks.json.
-    
-    Returns:
-        0 on success, 1 on failure
-    """
-    print(f"\n📊 Refreshing meta deck data...")
-    print("=" * 50)
-    
-    try:
-        print(f"\n📊 Refreshing meta deck data...")
-        print("=" * 50)
-        
-        print("\n1. Connecting to HSReplay...")
-        cache_dir = DATA_DIR / "cache"
-        scraper = HSReplayScraper(cache_dir=str(cache_dir))
-        
-        print("2. Fetching meta decks...")
-        decks = scraper.get_meta_decks(limit=50)
-        
-        if not decks:
-            print("   ✗ No decks fetched")
-            return 1
-        
-        # Save to file
-        meta_file = DATA_DIR / "meta_decks.json"
-        meta_file.parent.mkdir(parents=True, exist_ok=True)
-        
-        with open(meta_file, 'w') as f:
-            json.dump(decks, f, indent=2)
-        
-        print(f"   ✓ Fetched {len(decks)} meta decks")
-        print(f"   ✓ Saved to {meta_file}")
-        
-        print("\n" + "=" * 50)
-        print("✓ Meta data refreshed!")
-        print()
-        
-        return 0
-        
-    except Exception as e:
-        logger.exception("Meta refresh failed")
-        print(f"\n✗ Meta refresh failed: {e}")
-        return 1
-
-
 def scan_collection() -> int:
     """
     Scan Hearthstone collection using OCR.
@@ -370,7 +321,6 @@ class HearthstoneDeckHelper(QApplication):
         self.database: Optional[Database] = None
         self.collection_manager: Optional[CollectionManager] = None
         self.image_service: Optional[ImageService] = None
-        self.scraper: Optional[HSReplayScraper] = None
         self.deck_analyzer: Optional[DeckAnalyzer] = None
         self.ocr_engine: Optional[OCREngine] = None
         self.gemini_analyzer = None
@@ -422,13 +372,7 @@ class HearthstoneDeckHelper(QApplication):
             self.image_service = ImageService(str(CARDS_DIR))
             logger.info(f"Image service initialized: {CARDS_DIR}")
             
-            # Step 4: Initialize HSReplay Scraper
-            logger.info("Initializing HSReplay scraper...")
-            cache_dir = DATA_DIR / "cache"
-            self.scraper = HSReplayScraper(cache_dir=str(cache_dir))
-            logger.info("HSReplay scraper initialized")
-            
-            # Step 5: Initialize Deck Analyzer
+            # Step 4: Initialize Deck Analyzer
             logger.info("Initializing deck analyzer...")
             self.deck_analyzer = DeckAnalyzer(
                 database=self.database,
@@ -596,29 +540,9 @@ class HearthstoneDeckHelper(QApplication):
             self.captured_cards_panel.set_analyzing_state(False)
     
     def _load_recommendations(self) -> None:
-        """Fetch meta decks in background thread and load recommendations."""
-        if not self.scraper or not self.recommendation_panel:
-            logger.warning("Cannot load recommendations: missing components")
-            return
-        
-        import threading
-        from PyQt6.QtCore import QTimer
-        
-        scraper = self.scraper
-        panel = self.recommendation_panel
-        
-        def fetch_and_load():
-            try:
-                logger.info("Fetching meta decks from HSReplay...")
-                meta_decks = scraper.get_meta_decks()
-                logger.info(f"Fetched {len(meta_decks)} meta decks")
-                QTimer.singleShot(0, lambda: panel.load_recommendations(meta_decks))
-            except Exception as e:
-                logger.exception("Failed to load recommendations")
-                QTimer.singleShot(0, lambda: panel.show_error_state(str(e)))
-        
-        thread = threading.Thread(target=fetch_and_load, daemon=True)
-        thread.start()
+        """Show AI recommendation prompt in the panel."""
+        if self.recommendation_panel:
+            self.recommendation_panel.show_ai_prompt_state()
     
     def _start_scanning(self) -> None:
         """Start continuous auto-scanning."""
@@ -1080,6 +1004,7 @@ class HearthstoneDeckHelper(QApplication):
             
             if self.overlay:
                 self.overlay.switch_panel(0)
+                self.overlay.update_status("분석 완료", False)
             
             logger.info(f"Displayed AI recommendation: {recommendation.get('deck_name')}")
             
@@ -1087,6 +1012,10 @@ class HearthstoneDeckHelper(QApplication):
             logger.exception(f"Failed to display recommendation: {e}")
             if self.overlay:
                 self.overlay.update_status(f"결과 표시 실패: {e}", True)
+        finally:
+            # Reset analyze button state after displaying recommendation
+            if self.captured_cards_panel:
+                self.captured_cards_panel.set_analyzing_state(False)
     
     def run(self) -> int:
         """
@@ -1194,7 +1123,6 @@ def main() -> int:
 Examples:
   python main.py                  # Launch overlay
   python main.py --setup          # Initial setup
-  python main.py --refresh-meta   # Update meta decks
   python main.py --scan-collection # Scan collection
   python main.py --version        # Show version
         """
@@ -1204,11 +1132,6 @@ Examples:
         "--setup",
         action="store_true",
         help="Perform initial setup (download cards, create database)"
-    )
-    parser.add_argument(
-        "--refresh-meta",
-        action="store_true",
-        help="Refresh meta deck data from HSReplay"
     )
     parser.add_argument(
         "--scan-collection",
@@ -1236,10 +1159,6 @@ Examples:
     # Handle setup
     if args.setup:
         return setup()
-    
-    # Handle meta refresh
-    if args.refresh_meta:
-        return refresh_meta()
     
     # Handle collection scan
     if args.scan_collection:

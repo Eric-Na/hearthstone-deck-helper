@@ -130,9 +130,9 @@ class CardWidget(QWidget):
         self.image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.image_label.setStyleSheet("""
             QLabel {
-                background-color: rgba(20, 20, 30, 255);
-                border: 2px solid rgba(0, 240, 255, 0.4);
-                border-radius: 0px;
+                background-color: #FFFFFF;
+                border: 2px solid #E5DDD5;
+                border-radius: 12px;
             }
         """)
         
@@ -145,13 +145,13 @@ class CardWidget(QWidget):
         self.mana_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.mana_badge.setStyleSheet(f"""
             QLabel {{
-                background-color: rgba(0, 150, 255, 255);
+                background-color: #81B29A;
                 color: #FFFFFF;
-                font-family: 'Consolas', 'Courier New', monospace;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 16px;
                 font-weight: bold;
-                border: 2px solid rgba(0, 240, 255, 1.0);
-                border-radius: 0px;
+                border: 2px solid #81B29A;
+                border-radius: 8px;
             }}
         """)
         self.mana_badge.move(4, 4)
@@ -163,13 +163,13 @@ class CardWidget(QWidget):
             self.quantity_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
             self.quantity_badge.setStyleSheet("""
                 QLabel {
-                    background-color: rgba(255, 0, 229, 255);
+                    background-color: #E07A5F;
                     color: #FFFFFF;
-                    font-family: 'Consolas', 'Courier New', monospace;
+                    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                     font-size: 14px;
                     font-weight: bold;
-                    border: 2px solid rgba(255, 0, 229, 1.0);
-                    border-radius: 0px;
+                    border: 2px solid #E07A5F;
+                    border-radius: 8px;
                 }
             """)
             self.quantity_badge.move(100, 168)
@@ -177,7 +177,7 @@ class CardWidget(QWidget):
         # Add glow effect (initially hidden)
         self.glow_effect = QGraphicsDropShadowEffect(self)
         self.glow_effect.setBlurRadius(0)
-        self.glow_effect.setColor(QColor(0, 240, 255, 200))
+        self.glow_effect.setColor(QColor(224, 122, 95, 200))
         self.glow_effect.setOffset(0, 0)
         self.image_label.setGraphicsEffect(self.glow_effect)
         
@@ -206,15 +206,15 @@ class CardWidget(QWidget):
             QLabel {
                 background: qlineargradient(
                     x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(30, 30, 45, 255),
-                    stop:1 rgba(20, 20, 30, 255)
+                    stop:0 #FAF5F0,
+                    stop:1 #F5EDE6
                 );
-                color: rgba(184, 184, 208, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #6B7280;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 11px;
                 font-weight: bold;
-                border: 2px solid rgba(0, 240, 255, 0.3);
-                border-radius: 0px;
+                border: 2px solid #E5DDD5;
+                border-radius: 12px;
                 padding: 10px;
             }
         """)
@@ -233,16 +233,16 @@ class CardWidget(QWidget):
         # Update border
         self.image_label.setStyleSheet("""
             QLabel {
-                background-color: rgba(20, 20, 30, 255);
-                border: 3px solid rgba(0, 240, 255, 1.0);
-                border-radius: 0px;
+                background-color: #FFFFFF;
+                border: 3px solid #E07A5F;
+                border-radius: 12px;
             }
         """)
         
         # Show tooltip with card details
         tooltip = f"""
-        <b style='color: #00F0FF; font-size: 14px;'>{self.card.name}</b><br>
-        <span style='color: #B8B8D0;'>
+        <b style='color: #E07A5F; font-size: 14px;'>{self.card.name}</b><br>
+        <span style='color: #6B7280;'>
         Cost: {self.card.cost} | {self.card.rarity}<br>
         Type: {self.card.card_type} | Class: {self.card.card_class}
         </span>
@@ -265,9 +265,9 @@ class CardWidget(QWidget):
         # Reset border
         self.image_label.setStyleSheet("""
             QLabel {
-                background-color: rgba(20, 20, 30, 255);
-                border: 2px solid rgba(0, 240, 255, 0.4);
-                border-radius: 0px;
+                background-color: #FFFFFF;
+                border: 2px solid #E5DDD5;
+                border-radius: 12px;
             }
         """)
         
@@ -326,29 +326,29 @@ class ManaCurveWidget(QWidget):
             x = i * bar_width + spacing
             y = height - bar_height - 25
             
-            # Create gradient (blue to cyan to magenta based on mana cost)
+            # Create gradient (terracotta to sage to gold based on mana cost)
             gradient = QLinearGradient(x, y, x, y + bar_height)
             if i <= 2:
-                # Low cost: Blue to cyan
-                gradient.setColorAt(0, QColor(0, 150, 255))
-                gradient.setColorAt(1, QColor(0, 240, 255))
+                # Low cost: Sage green
+                gradient.setColorAt(0, QColor(129, 178, 154))
+                gradient.setColorAt(1, QColor(113, 162, 138))
             elif i <= 4:
-                # Mid cost: Cyan
-                gradient.setColorAt(0, QColor(0, 240, 255))
-                gradient.setColorAt(1, QColor(0, 200, 255))
+                # Mid cost: Terracotta
+                gradient.setColorAt(0, QColor(224, 122, 95))
+                gradient.setColorAt(1, QColor(209, 106, 79))
             else:
-                # High cost: Cyan to magenta
-                gradient.setColorAt(0, QColor(100, 150, 255))
-                gradient.setColorAt(1, QColor(255, 0, 229))
+                # High cost: Warm gold
+                gradient.setColorAt(0, QColor(242, 204, 143))
+                gradient.setColorAt(1, QColor(230, 192, 131))
             
             # Draw bar
             painter.setBrush(QBrush(gradient))
-            painter.setPen(QPen(QColor(0, 240, 255, 150), 2))
+            painter.setPen(QPen(QColor(229, 221, 213), 2))
             painter.drawRect(x, y, bar_width - spacing * 2, bar_height)
             
             # Draw mana cost label
-            painter.setPen(QPen(QColor(184, 184, 208), 1))
-            painter.setFont(QFont("Consolas", 10, QFont.Weight.Bold))
+            painter.setPen(QPen(QColor(107, 114, 128), 1))
+            painter.setFont(QFont("Inter", 10, QFont.Weight.Bold))
             label = str(mana_cost)
             painter.drawText(
                 x, height - 10,
@@ -359,8 +359,8 @@ class ManaCurveWidget(QWidget):
             
             # Draw count label on bar (if count > 0)
             if count > 0:
-                painter.setPen(QPen(QColor(255, 255, 255), 1))
-                painter.setFont(QFont("Consolas", 9, QFont.Weight.Bold))
+                painter.setPen(QPen(QColor(61, 64, 91), 1))
+                painter.setFont(QFont("Inter", 9, QFont.Weight.Bold))
                 painter.drawText(
                     x, y - 15,
                     bar_width - spacing * 2, 15,
@@ -421,22 +421,22 @@ class DeckWidget(QWidget):
         self.mana_curve_container = QWidget()
         self.mana_curve_container.setStyleSheet("""
             QWidget {
-                background-color: rgba(18, 18, 28, 245);
-                border: 2px solid rgba(0, 240, 255, 0.3);
-                border-radius: 0px;
+                background-color: #FFFFFF;
+                border: 2px solid #E5DDD5;
+                border-radius: 12px;
                 padding: 10px;
             }
         """)
         mana_curve_layout = QVBoxLayout(self.mana_curve_container)
         
-        curve_title = QLabel("MANA CURVE")
+        curve_title = QLabel("마나 커브")
         curve_title.setStyleSheet("""
             QLabel {
-                color: rgba(0, 240, 255, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #3D405B;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
                 font-weight: bold;
-                letter-spacing: 2px;
+                letter-spacing: 0px;
                 background-color: transparent;
                 border: none;
             }
@@ -454,9 +454,9 @@ class DeckWidget(QWidget):
         self.explanation_container = QWidget()
         self.explanation_container.setStyleSheet("""
             QWidget {
-                background-color: rgba(18, 18, 28, 245);
-                border: 2px solid rgba(255, 0, 229, 0.3);
-                border-radius: 0px;
+                background-color: #FFFFFF;
+                border: 2px solid #E5DDD5;
+                border-radius: 12px;
                 padding: 10px;
             }
         """)
@@ -465,11 +465,11 @@ class DeckWidget(QWidget):
         explanation_title = QLabel("AI 분석 보고서")
         explanation_title.setStyleSheet("""
             QLabel {
-                color: rgba(255, 0, 229, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #E07A5F;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 14px;
                 font-weight: bold;
-                letter-spacing: 2px;
+                letter-spacing: 0px;
                 background-color: transparent;
                 border: none;
             }
@@ -481,22 +481,22 @@ class DeckWidget(QWidget):
         self.explanation_text.setMinimumHeight(300)
         self.explanation_text.setStyleSheet("""
             QTextBrowser {
-                background-color: rgba(25, 25, 38, 255);
-                color: rgba(220, 220, 235, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                background-color: #FDF8F3;
+                color: #3D405B;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
                 line-height: 1.5;
-                border: 1px solid rgba(0, 240, 255, 0.2);
-                border-radius: 0px;
+                border: 1px solid #E5DDD5;
+                border-radius: 12px;
                 padding: 12px;
             }
-            QTextBrowser h1 { color: rgba(0, 240, 255, 255); font-size: 18px; margin-bottom: 8px; }
-            QTextBrowser h2 { color: rgba(255, 0, 229, 255); font-size: 14px; margin-top: 12px; margin-bottom: 6px; }
+            QTextBrowser h1 { color: #E07A5F; font-size: 18px; margin-bottom: 8px; }
+            QTextBrowser h2 { color: #81B29A; font-size: 14px; margin-top: 12px; margin-bottom: 6px; }
             QTextBrowser table { border-collapse: collapse; width: 100%; margin: 8px 0; }
-            QTextBrowser th, QTextBrowser td { border: 1px solid rgba(100, 100, 120, 255); padding: 4px 8px; text-align: left; }
-            QTextBrowser th { background-color: rgba(40, 40, 55, 255); color: rgba(0, 240, 255, 255); }
-            QTextBrowser strong { color: rgba(255, 230, 0, 255); }
-            QTextBrowser hr { border: 1px solid rgba(0, 240, 255, 0.3); margin: 12px 0; }
+            QTextBrowser th, QTextBrowser td { border: 1px solid #E5DDD5; padding: 4px 8px; text-align: left; }
+            QTextBrowser th { background-color: #FAF5F0; color: #3D405B; }
+            QTextBrowser strong { color: #F2CC8F; }
+            QTextBrowser hr { border: 1px solid #E5DDD5; margin: 12px 0; }
         """)
         explanation_layout.addWidget(self.explanation_text)
         
@@ -509,9 +509,9 @@ class DeckWidget(QWidget):
         scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         scroll_area.setStyleSheet("""
             QScrollArea {
-                background-color: rgba(18, 18, 28, 245);
-                border: 2px solid rgba(0, 240, 255, 0.3);
-                border-radius: 0px;
+                background-color: #FFFFFF;
+                border: 2px solid #E5DDD5;
+                border-radius: 12px;
             }
         """)
         
@@ -534,12 +534,12 @@ class DeckWidget(QWidget):
             QFrame {
                 background: qlineargradient(
                     x1:0, y1:0, x2:1, y2:0,
-                    stop:0 rgba(8, 8, 14, 255),
-                    stop:0.5 rgba(18, 8, 24, 255),
-                    stop:1 rgba(8, 8, 14, 255)
+                    stop:0 #FAF5F0,
+                    stop:0.5 #FDF8F3,
+                    stop:1 #FAF5F0
                 );
-                border: 2px solid rgba(0, 240, 255, 0.6);
-                border-radius: 0px;
+                border: 2px solid #E5DDD5;
+                border-radius: 12px;
                 padding: 12px;
             }
         """)
@@ -553,14 +553,14 @@ class DeckWidget(QWidget):
         deck_name = self.deck_data.get("name", "Unknown Deck")
         deck_class = self.deck_data.get("class_name", "Neutral")
         
-        title_label = QLabel(f"⚔ {deck_name}")
+        title_label = QLabel(f"{deck_name}")
         title_label.setStyleSheet("""
             QLabel {
-                color: rgba(0, 240, 255, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #3D405B;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 16px;
                 font-weight: bold;
-                letter-spacing: 1px;
+                letter-spacing: 0px;
                 background-color: transparent;
                 border: none;
             }
@@ -569,11 +569,11 @@ class DeckWidget(QWidget):
         class_label = QLabel(f"[{deck_class.upper()}]")
         class_label.setStyleSheet("""
             QLabel {
-                color: rgba(255, 0, 229, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #E07A5F;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 14px;
                 font-weight: bold;
-                letter-spacing: 2px;
+                letter-spacing: 0px;
                 background-color: transparent;
                 border: none;
             }
@@ -595,8 +595,8 @@ class DeckWidget(QWidget):
         win_rate_label = QLabel(f"Win Rate: {win_rate:.1f}%")
         win_rate_label.setStyleSheet(f"""
             QLabel {{
-                color: {'rgba(0, 255, 100, 255)' if win_rate >= 50 else 'rgba(255, 100, 100, 255)'};
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: {'#81B29A' if win_rate >= 50 else '#E07A5F'};
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
                 font-weight: bold;
                 background-color: transparent;
@@ -607,8 +607,8 @@ class DeckWidget(QWidget):
         separator = QLabel("|")
         separator.setStyleSheet("""
             QLabel {
-                color: rgba(184, 184, 208, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #9CA3AF;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
                 background-color: transparent;
                 border: none;
@@ -618,8 +618,8 @@ class DeckWidget(QWidget):
         play_rate_label = QLabel(f"Play Rate: {play_rate:.1f}%")
         play_rate_label.setStyleSheet("""
             QLabel {
-                color: rgba(184, 184, 208, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #6B7280;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
                 font-weight: bold;
                 background-color: transparent;
@@ -630,8 +630,8 @@ class DeckWidget(QWidget):
         archetype_label = QLabel(f"| {archetype}")
         archetype_label.setStyleSheet("""
             QLabel {
-                color: rgba(255, 230, 0, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #F2CC8F;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
                 font-weight: bold;
                 background-color: transparent;
@@ -656,11 +656,11 @@ class DeckWidget(QWidget):
             QFrame {
                 background: qlineargradient(
                     x1:0, y1:0, x2:1, y2:0,
-                    stop:0 rgba(15, 15, 22, 255),
-                    stop:1 rgba(18, 18, 28, 255)
+                    stop:0 #F5EDE6,
+                    stop:1 #FAF5F0
                 );
-                border: 2px solid rgba(255, 0, 229, 0.4);
-                border-radius: 0px;
+                border: 2px solid #E5DDD5;
+                border-radius: 12px;
                 padding: 10px;
             }
         """)
@@ -669,11 +669,11 @@ class DeckWidget(QWidget):
         
         # Dust cost
         dust_cost = self.deck_data.get("dust_cost", 0)
-        self.dust_label = QLabel(f"💎 Dust Cost: {dust_cost:,}")
+        self.dust_label = QLabel(f"가루 비용: {dust_cost:,}")
         self.dust_label.setStyleSheet("""
             QLabel {
-                color: rgba(255, 230, 0, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #F2CC8F;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 13px;
                 font-weight: bold;
                 background-color: transparent;
@@ -685,28 +685,25 @@ class DeckWidget(QWidget):
         layout.addStretch()
         
         # Copy deck code button
-        self.copy_button = QPushButton("COPY DECK CODE")
+        self.copy_button = QPushButton("덱 코드 복사")
         self.copy_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.copy_button.setStyleSheet("""
             QPushButton {
-                background-color: rgba(0, 240, 255, 255);
-                color: rgba(8, 8, 14, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                background-color: #E07A5F;
+                color: #FFFFFF;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
                 font-weight: bold;
-                letter-spacing: 1px;
-                border: 2px solid rgba(0, 240, 255, 255);
-                border-radius: 0px;
+                letter-spacing: 0px;
+                border: none;
+                border-radius: 8px;
                 padding: 8px 20px;
             }
             QPushButton:hover {
-                background-color: rgba(255, 0, 229, 255);
-                border: 2px solid rgba(255, 0, 229, 255);
-                color: #FFFFFF;
+                background-color: #D16A4F;
             }
             QPushButton:pressed {
-                background-color: rgba(255, 230, 0, 255);
-                border: 2px solid rgba(255, 230, 0, 255);
+                background-color: #C15A3F;
             }
         """)
         self.copy_button.clicked.connect(self.copy_deck_code)
@@ -746,7 +743,7 @@ class DeckWidget(QWidget):
             # Update dust cost
             if self.deck:
                 dust_cost = self.deck.dust_cost()
-                self.dust_label.setText(f"💎 Dust Cost: {dust_cost:,}")
+                self.dust_label.setText(f"가루 비용: {dust_cost:,}")
             
             # Create card grid
             self.create_card_grid()
@@ -833,17 +830,17 @@ class DeckWidget(QWidget):
             
             # Visual feedback
             original_text = self.copy_button.text()
-            self.copy_button.setText("✓ COPIED!")
+            self.copy_button.setText("✓ 복사됨!")
             self.copy_button.setStyleSheet("""
                 QPushButton {
-                    background-color: rgba(0, 255, 100, 255);
-                    color: rgba(8, 8, 14, 255);
-                    font-family: 'Consolas', 'Courier New', monospace;
+                    background-color: #81B29A;
+                    color: #FFFFFF;
+                    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                     font-size: 12px;
                     font-weight: bold;
-                    letter-spacing: 1px;
-                    border: 2px solid rgba(0, 255, 100, 255);
-                    border-radius: 0px;
+                    letter-spacing: 0px;
+                    border: none;
+                    border-radius: 8px;
                     padding: 8px 20px;
                 }
             """)
@@ -861,24 +858,21 @@ class DeckWidget(QWidget):
         self.copy_button.setText(original_text)
         self.copy_button.setStyleSheet("""
             QPushButton {
-                background-color: rgba(0, 240, 255, 255);
-                color: rgba(8, 8, 14, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                background-color: #E07A5F;
+                color: #FFFFFF;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
                 font-weight: bold;
-                letter-spacing: 1px;
-                border: 2px solid rgba(0, 240, 255, 255);
-                border-radius: 0px;
+                letter-spacing: 0px;
+                border: none;
+                border-radius: 8px;
                 padding: 8px 20px;
             }
             QPushButton:hover {
-                background-color: rgba(255, 0, 229, 255);
-                border: 2px solid rgba(255, 0, 229, 255);
-                color: #FFFFFF;
+                background-color: #D16A4F;
             }
             QPushButton:pressed {
-                background-color: rgba(255, 230, 0, 255);
-                border: 2px solid rgba(255, 230, 0, 255);
+                background-color: #C15A3F;
             }
         """)
         
@@ -920,13 +914,13 @@ class DeckWidget(QWidget):
         error_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         error_label.setStyleSheet("""
             QLabel {
-                color: rgba(255, 100, 100, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #E07A5F;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 14px;
                 font-weight: bold;
-                background-color: rgba(30, 30, 45, 200);
-                border: 2px solid rgba(255, 50, 50, 0.6);
-                border-radius: 0px;
+                background-color: #FFF5EE;
+                border: 2px solid #E07A5F;
+                border-radius: 12px;
                 padding: 20px;
             }
         """)
@@ -996,27 +990,34 @@ class CircularProgressWidget(QWidget):
         radius = 28
         
         # Background arc (full circle, gray)
-        painter.setPen(QPen(QColor(40, 40, 55), 6, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.setPen(QPen(QColor(229, 221, 213), 6, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
         painter.drawArc(
             center_x - radius, center_y - radius,
             radius * 2, radius * 2,
-            90 * 16,  # Start at top (90 degrees)
-            -360 * 16  # Full circle
+            90 * 16,
+            -360 * 16
         )
         
         # Progress arc (colored based on percentage)
         if self._percentage > 0:
-            # Color gradient: red → yellow → green
+            # Color gradient: terracotta → gold → sage green
             if self._percentage < 0.5:
-                # Red to yellow
-                color = QColor(255, int(self._percentage * 2 * 255), 0)
+                # Terracotta to gold
+                r = 224 + int((242 - 224) * self._percentage * 2)
+                g = 122 + int((204 - 122) * self._percentage * 2)
+                b = 95 + int((143 - 95) * self._percentage * 2)
+                color = QColor(r, g, b)
             else:
-                # Yellow to green
-                color = QColor(int((1 - self._percentage) * 2 * 255), 255, 0)
+                # Gold to sage green
+                progress = (self._percentage - 0.5) * 2
+                r = 242 - int((242 - 129) * progress)
+                g = 204 - int((204 - 178) * progress)
+                b = 143 + int((154 - 143) * progress)
+                color = QColor(r, g, b)
             
             # Add glow for high coverage
             if self._percentage >= 0.8:
-                painter.setPen(QPen(QColor(0, 255, 100, 100), 12, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+                painter.setPen(QPen(QColor(129, 178, 154, 100), 12, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
                 painter.drawArc(
                     center_x - radius, center_y - radius,
                     radius * 2, radius * 2,
@@ -1029,13 +1030,13 @@ class CircularProgressWidget(QWidget):
             painter.drawArc(
                 center_x - radius, center_y - radius,
                 radius * 2, radius * 2,
-                90 * 16,  # Start at top
-                int(-360 * 16 * self._percentage)  # Sweep clockwise
+                90 * 16,
+                int(-360 * 16 * self._percentage)
             )
         
         # Center text (percentage)
-        painter.setPen(QPen(QColor(255, 255, 255), 1))
-        painter.setFont(QFont("Consolas", 13, QFont.Weight.Bold))
+        painter.setPen(QPen(QColor(61, 64, 91), 1))
+        painter.setFont(QFont("Inter", 13, QFont.Weight.Bold))
         text = f"{int(self._percentage * 100)}%"
         painter.drawText(
             QRect(0, 0, self.width(), self.height()),
@@ -1073,20 +1074,20 @@ class RankBadgeWidget(QWidget):
         
         # Define colors based on rank
         if self.rank == 1:
-            # Gold gradient
-            color1 = QColor(255, 215, 0)  # Gold
-            color2 = QColor(255, 185, 0)  # Darker gold
-            glow_color = QColor(255, 215, 0, 100)
+            # Warm gold gradient
+            color1 = QColor(242, 204, 143)
+            color2 = QColor(230, 192, 131)
+            glow_color = QColor(242, 204, 143, 100)
         elif self.rank == 2:
-            # Silver gradient
-            color1 = QColor(220, 220, 220)  # Silver
-            color2 = QColor(180, 180, 180)  # Darker silver
-            glow_color = QColor(220, 220, 220, 100)
+            # Soft silver gradient
+            color1 = QColor(209, 196, 184)
+            color2 = QColor(193, 180, 168)
+            glow_color = QColor(209, 196, 184, 100)
         else:
-            # Bronze gradient
-            color1 = QColor(205, 127, 50)  # Bronze
-            color2 = QColor(180, 100, 40)  # Darker bronze
-            glow_color = QColor(205, 127, 50, 100)
+            # Terracotta bronze gradient
+            color1 = QColor(224, 122, 95)
+            color2 = QColor(209, 106, 79)
+            glow_color = QColor(224, 122, 95, 100)
         
         center_x = self.width() // 2
         center_y = self.height() // 2
@@ -1106,8 +1107,8 @@ class RankBadgeWidget(QWidget):
         painter.drawEllipse(center_x - 20, center_y - 20, 40, 40)
         
         # Rank number
-        painter.setPen(QPen(QColor(20, 20, 30), 1))
-        painter.setFont(QFont("Consolas", 16, QFont.Weight.Bold))
+        painter.setPen(QPen(QColor(61, 64, 91), 1))
+        painter.setFont(QFont("Inter", 16, QFont.Weight.Bold))
         painter.drawText(
             QRect(0, 0, self.width(), self.height()),
             Qt.AlignmentFlag.AlignCenter,
@@ -1145,17 +1146,17 @@ class MissingCardsWidget(QWidget):
         layout.setSpacing(0)
         
         # Header
-        header = QLabel(f"Missing Cards ({len(self.missing_cards)})")
+        header = QLabel(f"부족한 카드 ({len(self.missing_cards)})")
         header.setStyleSheet("""
             QLabel {
-                color: rgba(255, 0, 229, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #E07A5F;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 11px;
                 font-weight: bold;
-                letter-spacing: 1px;
+                letter-spacing: 0px;
                 padding: 8px;
-                background-color: rgba(30, 30, 45, 200);
-                border-bottom: 2px solid rgba(255, 0, 229, 0.4);
+                background-color: #FAF5F0;
+                border-bottom: 2px solid #E5DDD5;
             }
         """)
         layout.addWidget(header)
@@ -1168,7 +1169,7 @@ class MissingCardsWidget(QWidget):
         scroll_area.setMaximumHeight(200)
         scroll_area.setStyleSheet("""
             QScrollArea {
-                background-color: rgba(18, 18, 28, 245);
+                background-color: #FDF8F3;
                 border: none;
             }
         """)
@@ -1199,8 +1200,8 @@ class MissingCardsWidget(QWidget):
             card_name = QLabel(card.name if card else "Unknown")
             card_name.setStyleSheet("""
                 QLabel {
-                    color: rgba(255, 255, 255, 255);
-                    font-family: 'Consolas', 'Courier New', monospace;
+                    color: #3D405B;
+                    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                     font-size: 10px;
                     font-weight: bold;
                 }
@@ -1213,8 +1214,8 @@ class MissingCardsWidget(QWidget):
             qty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             qty_label.setStyleSheet("""
                 QLabel {
-                    color: rgba(184, 184, 208, 255);
-                    font-family: 'Consolas', 'Courier New', monospace;
+                    color: #6B7280;
+                    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                     font-size: 10px;
                 }
             """)
@@ -1228,24 +1229,25 @@ class MissingCardsWidget(QWidget):
             rarity_label.setStyleSheet(f"""
                 QLabel {{
                     color: {rarity_color};
-                    font-family: 'Consolas', 'Courier New', monospace;
+                    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                     font-size: 9px;
                     font-weight: bold;
-                    background-color: rgba(30, 30, 45, 150);
+                    background-color: #FFF5EE;
                     border: 1px solid {rarity_color};
+                    border-radius: 8px;
                     padding: 2px;
                 }}
             """)
             card_row_layout.addWidget(rarity_label)
             
             # Dust cost
-            dust_label = QLabel(f"{dust_cost}💎")
-            dust_label.setFixedWidth(60)
+            dust_label = QLabel(f"{dust_cost} 가루")
+            dust_label.setFixedWidth(70)
             dust_label.setAlignment(Qt.AlignmentFlag.AlignRight)
             dust_label.setStyleSheet(f"""
                 QLabel {{
                     color: {rarity_color};
-                    font-family: 'Consolas', 'Courier New', monospace;
+                    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                     font-size: 10px;
                     font-weight: bold;
                 }}
@@ -1262,29 +1264,29 @@ class MissingCardsWidget(QWidget):
         footer = QWidget()
         footer.setStyleSheet("""
             QWidget {
-                background-color: rgba(30, 30, 45, 200);
-                border-top: 2px solid rgba(255, 230, 0, 0.6);
+                background-color: #FAF5F0;
+                border-top: 2px solid #E5DDD5;
             }
         """)
         footer_layout = QHBoxLayout(footer)
         footer_layout.setContentsMargins(8, 6, 8, 6)
         
-        total_label = QLabel("Total Crafting Cost:")
+        total_label = QLabel("총 제작 비용:")
         total_label.setStyleSheet("""
             QLabel {
-                color: rgba(184, 184, 208, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #6B7280;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 10px;
                 font-weight: bold;
             }
         """)
         footer_layout.addWidget(total_label)
         
-        total_dust_label = QLabel(f"{total_dust:,}💎")
+        total_dust_label = QLabel(f"{total_dust:,} 가루")
         total_dust_label.setStyleSheet("""
             QLabel {
-                color: rgba(255, 230, 0, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #F2CC8F;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 11px;
                 font-weight: bold;
             }
@@ -1296,12 +1298,12 @@ class MissingCardsWidget(QWidget):
     def _get_rarity_color(self, rarity: str) -> str:
         """Get color for rarity badge."""
         rarity_colors = {
-            "Common": "rgba(200, 200, 200, 255)",
-            "Rare": "rgba(0, 150, 255, 255)",
-            "Epic": "rgba(200, 100, 255, 255)",
-            "Legendary": "rgba(255, 150, 0, 255)",
+            "Common": "#9CA3AF",
+            "Rare": "#7EB8DA",
+            "Epic": "#B794C7",
+            "Legendary": "#F2CC8F",
         }
-        return rarity_colors.get(rarity, "rgba(200, 200, 200, 255)")
+        return rarity_colors.get(rarity, "#9CA3AF")
 
 
 class DeckRecommendationCard(QWidget):
@@ -1347,11 +1349,11 @@ class DeckRecommendationCard(QWidget):
             DeckRecommendationCard {
                 background: qlineargradient(
                     x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(25, 25, 35, 245),
-                    stop:1 rgba(30, 30, 40, 245)
+                    stop:0 #FFFFFF,
+                    stop:1 #FFF5EE
                 );
-                border: 1px solid rgba(0, 240, 255, 0.3);
-                border-radius: 4px;
+                border: 1px solid #E5DDD5;
+                border-radius: 12px;
             }
         """)
         
@@ -1373,8 +1375,8 @@ class DeckRecommendationCard(QWidget):
         name_label = QLabel(deck_name)
         name_label.setWordWrap(True)
         name_label.setStyleSheet("""
-            color: #00f0ff;
-            font-family: 'Consolas', sans-serif;
+            color: #3D405B;
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
             font-size: 14px;
             font-weight: bold;
         """)
@@ -1387,19 +1389,19 @@ class DeckRecommendationCard(QWidget):
         # Class
         deck_class = self.recommendation.get("class", "Neutral")
         class_label = QLabel(deck_class)
-        class_label.setStyleSheet("color: #cccccc; font-size: 11px;")
+        class_label.setStyleSheet("color: #6B7280; font-size: 11px; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;")
         details_layout.addWidget(class_label)
         
         # Dust
         dust = self.recommendation.get("total_dust_cost", 0)
         dust_label = QLabel(f"{dust:,} 가루")
-        dust_label.setStyleSheet("color: #00aaff; font-size: 11px;")
+        dust_label.setStyleSheet("color: #F2CC8F; font-size: 11px; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;")
         details_layout.addWidget(dust_label)
         
         # Missing
         missing = len(self.recommendation.get("missing_cards", []))
         missing_label = QLabel(f"{missing}장 부족")
-        missing_label.setStyleSheet("color: #ff5555; font-size: 11px;")
+        missing_label.setStyleSheet("color: #E07A5F; font-size: 11px; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;")
         details_layout.addWidget(missing_label)
         
         details_layout.addStretch()
@@ -1413,15 +1415,16 @@ class DeckRecommendationCard(QWidget):
         view_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         view_btn.setStyleSheet("""
             QPushButton {
-                background-color: rgba(0, 240, 255, 0.2);
-                border: 1px solid rgba(0, 240, 255, 0.5);
-                color: #00f0ff;
-                border-radius: 4px;
+                background-color: #FFE8DB;
+                border: 1px solid #E07A5F;
+                color: #E07A5F;
+                border-radius: 8px;
                 font-weight: bold;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
             }
             QPushButton:hover {
-                background-color: rgba(0, 240, 255, 0.4);
-                color: white;
+                background-color: #E07A5F;
+                color: #FFFFFF;
             }
         """)
         view_btn.clicked.connect(lambda: self.view_details.emit(self.recommendation))
@@ -1430,7 +1433,7 @@ class DeckRecommendationCard(QWidget):
         # Add glow effect
         self.glow_effect = QGraphicsDropShadowEffect(self)
         self.glow_effect.setBlurRadius(0)
-        self.glow_effect.setColor(QColor(0, 240, 255, 100))
+        self.glow_effect.setColor(QColor(224, 122, 95, 100))
         self.glow_effect.setOffset(0, 0)
         self.setGraphicsEffect(self.glow_effect)
         
@@ -1450,11 +1453,11 @@ class DeckRecommendationCard(QWidget):
             DeckRecommendationCard {
                 background: qlineargradient(
                     x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(18, 18, 28, 245),
-                    stop:1 rgba(25, 25, 38, 245)
+                    stop:0 #FFFFFF,
+                    stop:1 #FFF5EE
                 );
-                border: 3px solid rgba(0, 240, 255, 1.0);
-                border-radius: 0px;
+                border: 3px solid #E07A5F;
+                border-radius: 12px;
             }
         """)
         
@@ -1476,11 +1479,11 @@ class DeckRecommendationCard(QWidget):
             DeckRecommendationCard {
                 background: qlineargradient(
                     x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(18, 18, 28, 245),
-                    stop:1 rgba(25, 25, 38, 245)
+                    stop:0 #FFFFFF,
+                    stop:1 #FFF5EE
                 );
-                border: 2px solid rgba(0, 240, 255, 0.4);
-                border-radius: 0px;
+                border: 1px solid #E5DDD5;
+                border-radius: 12px;
             }
         """)
         
@@ -1552,7 +1555,7 @@ class RecommendationPanel(QWidget):
         self.recommendations_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.recommendations_scroll.setStyleSheet("""
             QScrollArea {
-                background-color: rgba(12, 12, 18, 235);
+                background-color: #FDF8F3;
                 border: none;
             }
         """)
@@ -1567,8 +1570,8 @@ class RecommendationPanel(QWidget):
         self.placeholder_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.placeholder_label.setStyleSheet("""
             QLabel {
-                color: rgba(184, 184, 208, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #9CA3AF;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
                 padding: 40px;
             }
@@ -1588,13 +1591,8 @@ class RecommendationPanel(QWidget):
         header = QFrame()
         header.setStyleSheet("""
             QFrame {
-                background: qlineargradient(
-                    x1:0, y1:0, x2:1, y2:0,
-                    stop:0 rgba(8, 8, 14, 255),
-                    stop:0.5 rgba(18, 8, 24, 255),
-                    stop:1 rgba(8, 8, 14, 255)
-                );
-                border-bottom: 2px solid rgba(0, 240, 255, 0.6);
+                background-color: #FAF5F0;
+                border-bottom: 1px solid #E5DDD5;
                 padding: 12px;
             }
         """)
@@ -1602,64 +1600,63 @@ class RecommendationPanel(QWidget):
         layout = QHBoxLayout(header)
         
         # Title
-        title = QLabel("⭐ 추천 덱")
+        title = QLabel("추천 덱")
         title.setStyleSheet("""
             QLabel {
-                color: rgba(0, 240, 255, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #3D405B;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 14px;
                 font-weight: bold;
-                letter-spacing: 2px;
+                letter-spacing: 0px;
             }
         """)
         layout.addWidget(title)
         layout.addStretch()
         
         # History button
-        history_btn = QPushButton("📜 기록")
+        history_btn = QPushButton("기록")
         history_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         history_btn.setStyleSheet("""
             QPushButton {
-                background-color: rgba(60, 60, 80, 255);
-                color: #FFFFFF;
-                font-family: 'Consolas', 'Courier New', monospace;
+                background-color: #FFFFFF;
+                color: #6B7280;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 11px;
-                font-weight: bold;
-                border: 1px solid rgba(100, 100, 120, 255);
+                font-weight: 600;
+                border: 1px solid #E5DDD5;
+                border-radius: 8px;
                 padding: 6px 12px;
                 margin-right: 8px;
             }
             QPushButton:hover {
-                background-color: rgba(80, 80, 100, 255);
-                border: 1px solid rgba(255, 255, 255, 0.5);
+                background-color: #FFF5EE;
+                border: 1px solid #D1C4B8;
+                color: #3D405B;
             }
         """)
         history_btn.clicked.connect(self.history_requested.emit)
         layout.addWidget(history_btn)
         
         # Refresh button
-        self.refresh_button = QPushButton("↻ 새로고침")
+        self.refresh_button = QPushButton("새로고침")
         self.refresh_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.refresh_button.setStyleSheet("""
             QPushButton {
-                background-color: rgba(0, 240, 255, 255);
-                color: rgba(8, 8, 14, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                background-color: #E07A5F;
+                color: #FFFFFF;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 11px;
-                font-weight: bold;
-                letter-spacing: 1px;
-                border: 2px solid rgba(0, 240, 255, 255);
-                border-radius: 0px;
+                font-weight: 600;
+                letter-spacing: 0px;
+                border: none;
+                border-radius: 8px;
                 padding: 6px 16px;
             }
             QPushButton:hover {
-                background-color: rgba(255, 0, 229, 255);
-                border: 2px solid rgba(255, 0, 229, 255);
-                color: #FFFFFF;
+                background-color: #D16A4F;
             }
             QPushButton:pressed {
-                background-color: rgba(255, 230, 0, 255);
-                border: 2px solid rgba(255, 230, 0, 255);
+                background-color: #C15A3F;
             }
         """)
         self.refresh_button.clicked.connect(self.refresh_recommendations)
@@ -1672,12 +1669,8 @@ class RecommendationPanel(QWidget):
         footer = QFrame()
         footer.setStyleSheet("""
             QFrame {
-                background: qlineargradient(
-                    x1:0, y1:0, x2:1, y2:0,
-                    stop:0 rgba(15, 15, 22, 255),
-                    stop:1 rgba(18, 18, 28, 255)
-                );
-                border-top: 2px solid rgba(255, 0, 229, 0.4);
+                background-color: #F5EDE6;
+                border-top: 1px solid #E5DDD5;
                 padding: 10px;
             }
         """)
@@ -1689,8 +1682,8 @@ class RecommendationPanel(QWidget):
         class_label = QLabel("직업:")
         class_label.setStyleSheet("""
             QLabel {
-                color: rgba(184, 184, 208, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #6B7280;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 10px;
             }
         """)
@@ -1703,21 +1696,24 @@ class RecommendationPanel(QWidget):
         ])
         self.class_combo.setStyleSheet("""
             QComboBox {
-                background-color: rgba(30, 30, 45, 200);
-                color: rgba(255, 255, 255, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                background-color: #FFFFFF;
+                color: #3D405B;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 10px;
-                border: 2px solid rgba(0, 240, 255, 0.4);
+                border: 1px solid #E5DDD5;
+                border-radius: 8px;
                 padding: 4px 8px;
             }
             QComboBox::drop-down {
                 border: none;
             }
             QComboBox QAbstractItemView {
-                background-color: rgba(30, 30, 45, 255);
-                color: rgba(255, 255, 255, 255);
-                selection-background-color: rgba(0, 240, 255, 255);
-                selection-color: rgba(8, 8, 14, 255);
+                background-color: #FFFFFF;
+                color: #3D405B;
+                selection-background-color: #FFE8DB;
+                selection-color: #3D405B;
+                border: 1px solid #E5DDD5;
+                border-radius: 8px;
             }
         """)
         layout.addWidget(self.class_combo)
@@ -1726,8 +1722,8 @@ class RecommendationPanel(QWidget):
         missing_label = QLabel("최대 부족:")
         missing_label.setStyleSheet("""
             QLabel {
-                color: rgba(184, 184, 208, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #6B7280;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 10px;
             }
         """)
@@ -1740,13 +1736,15 @@ class RecommendationPanel(QWidget):
         self.missing_slider.setFixedWidth(100)
         self.missing_slider.setStyleSheet("""
             QSlider::groove:horizontal {
-                background: rgba(40, 40, 55, 255);
+                background: #E5DDD5;
                 height: 6px;
+                border-radius: 3px;
             }
             QSlider::handle:horizontal {
-                background: rgba(0, 240, 255, 255);
+                background: #E07A5F;
                 width: 14px;
                 margin: -4px 0;
+                border-radius: 7px;
             }
         """)
         layout.addWidget(self.missing_slider)
@@ -1755,8 +1753,8 @@ class RecommendationPanel(QWidget):
         self.missing_value_label.setFixedWidth(20)
         self.missing_value_label.setStyleSheet("""
             QLabel {
-                color: rgba(0, 240, 255, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #E07A5F;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 10px;
                 font-weight: bold;
             }
@@ -1773,20 +1771,18 @@ class RecommendationPanel(QWidget):
         apply_button.setCursor(Qt.CursorShape.PointingHandCursor)
         apply_button.setStyleSheet("""
             QPushButton {
-                background-color: rgba(255, 0, 229, 255);
+                background-color: #81B29A;
                 color: #FFFFFF;
-                font-family: 'Consolas', 'Courier New', monospace;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 10px;
-                font-weight: bold;
-                letter-spacing: 1px;
-                border: 2px solid rgba(255, 0, 229, 255);
-                border-radius: 0px;
+                font-weight: 600;
+                letter-spacing: 0px;
+                border: none;
+                border-radius: 8px;
                 padding: 6px 16px;
             }
             QPushButton:hover {
-                background-color: rgba(255, 230, 0, 255);
-                border: 2px solid rgba(255, 230, 0, 255);
-                color: rgba(8, 8, 14, 255);
+                background-color: #71A28A;
             }
         """)
         apply_button.clicked.connect(self.apply_filters)
@@ -1870,8 +1866,8 @@ class RecommendationPanel(QWidget):
             no_results.setAlignment(Qt.AlignmentFlag.AlignCenter)
             no_results.setStyleSheet("""
                 QLabel {
-                    color: rgba(255, 150, 0, 255);
-                    font-family: 'Consolas', 'Courier New', monospace;
+                    color: #E07A5F;
+                    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                     font-size: 12px;
                     padding: 40px;
                 }
@@ -1903,8 +1899,8 @@ class RecommendationPanel(QWidget):
         dialog.setWindowFlags(Qt.WindowType.Dialog)
         dialog.setStyleSheet("""
             QDialog {
-                background-color: #12121c;
-                color: white;
+                background-color: #FDF8F3;
+                color: #3D405B;
             }
         """)
         
@@ -1915,11 +1911,12 @@ class RecommendationPanel(QWidget):
         report_browser.setOpenExternalLinks(False)
         report_browser.setStyleSheet("""
             QTextBrowser {
-                background-color: #1a1a28;
-                color: #e8e8f0;
-                font-family: 'Consolas', 'Malgun Gothic', monospace;
+                background-color: #FFFFFF;
+                color: #3D405B;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
-                border: none;
+                border: 1px solid #E5DDD5;
+                border-radius: 12px;
                 padding: 20px;
             }
         """)
@@ -1937,16 +1934,17 @@ class RecommendationPanel(QWidget):
         close_btn = QPushButton("닫기")
         close_btn.setStyleSheet("""
             QPushButton {
-                background-color: #333340;
-                color: white;
+                background-color: #E07A5F;
+                color: #FFFFFF;
                 padding: 12px 40px;
-                border-radius: 4px;
+                border-radius: 8px;
                 font-size: 14px;
+                font-weight: 600;
                 margin: 0 20px;
+                border: none;
             }
             QPushButton:hover {
-                background-color: #00f0ff;
-                color: #000;
+                background-color: #D16A4F;
             }
         """)
         close_btn.clicked.connect(dialog.accept)
@@ -1994,12 +1992,12 @@ class RecommendationPanel(QWidget):
                 item.widget().deleteLater()
         
         # Show loading message
-        loading_label = QLabel("⟳ 추천 덱 불러오는 중...")
+        loading_label = QLabel("로딩중 추천 덱 불러오는 중...")
         loading_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         loading_label.setStyleSheet("""
             QLabel {
-                color: rgba(0, 240, 255, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #81B29A;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
                 padding: 40px;
             }
@@ -2016,12 +2014,12 @@ class RecommendationPanel(QWidget):
                 item.widget().deleteLater()
         
         # Error message
-        error_label = QLabel(f"⚠ 추천 덱을 불러오지 못했습니다\n{error_message}")
+        error_label = QLabel(f"! 추천 덱을 불러오지 못했습니다\n{error_message}")
         error_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         error_label.setStyleSheet("""
             QLabel {
-                color: rgba(255, 100, 100, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #E07A5F;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
                 padding: 20px;
             }
@@ -2034,18 +2032,17 @@ class RecommendationPanel(QWidget):
         retry_button.setFixedWidth(120)
         retry_button.setStyleSheet("""
             QPushButton {
-                background-color: rgba(255, 0, 229, 255);
+                background-color: #E07A5F;
                 color: #FFFFFF;
-                font-family: 'Consolas', 'Courier New', monospace;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 11px;
-                font-weight: bold;
-                border: 2px solid rgba(255, 0, 229, 255);
+                font-weight: 600;
+                border: none;
+                border-radius: 8px;
                 padding: 8px;
             }
             QPushButton:hover {
-                background-color: rgba(0, 240, 255, 255);
-                border: 2px solid rgba(0, 240, 255, 255);
-                color: rgba(8, 8, 14, 255);
+                background-color: #D16A4F;
             }
         """)
         retry_button.clicked.connect(self.refresh_recommendations)
@@ -2057,6 +2054,29 @@ class RecommendationPanel(QWidget):
         button_layout.addStretch()
         
         self.recommendations_layout.addWidget(button_container)
+        self.recommendations_layout.addStretch()
+
+    def show_ai_prompt_state(self) -> None:
+        """Display message prompting user to scan cards before AI analysis."""
+        # Clear layout
+        while self.recommendations_layout.count():
+            item = self.recommendations_layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+        
+        # Prompt message
+        prompt_label = QLabel("캡처 탭에서 카드를 스캔한 후\nAI 분석을 이용해주세요")
+        prompt_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        prompt_label.setStyleSheet("""
+            QLabel {
+                color: #81B29A;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+                font-size: 13px;
+                padding: 40px 20px;
+                line-height: 1.5;
+            }
+        """)
+        self.recommendations_layout.addWidget(prompt_label)
         self.recommendations_layout.addStretch()
 
 
@@ -2125,11 +2145,11 @@ class CapturedCardsPanel(QWidget):
         self.empty_state_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty_state_label.setStyleSheet("""
             QLabel {
-                color: rgba(184, 184, 208, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #9CA3AF;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
                 padding: 40px;
-                background-color: rgba(12, 12, 18, 235);
+                background-color: #FDF8F3;
             }
         """)
         content_layout.addWidget(self.empty_state_label)
@@ -2141,7 +2161,7 @@ class CapturedCardsPanel(QWidget):
         self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.scroll_area.setStyleSheet("""
             QScrollArea {
-                background-color: rgba(12, 12, 18, 235);
+                background-color: #FDF8F3;
                 border: none;
             }
         """)
@@ -2171,27 +2191,22 @@ class CapturedCardsPanel(QWidget):
         header = QFrame()
         header.setStyleSheet("""
             QFrame {
-                background: qlineargradient(
-                    x1:0, y1:0, x2:1, y2:0,
-                    stop:0 rgba(8, 8, 14, 255),
-                    stop:0.5 rgba(18, 8, 24, 255),
-                    stop:1 rgba(8, 8, 14, 255)
-                );
-                border-bottom: 2px solid rgba(0, 240, 255, 0.6);
+                background-color: #FAF5F0;
+                border-bottom: 1px solid #E5DDD5;
                 padding: 12px;
             }
         """)
         
         layout = QHBoxLayout(header)
         
-        title = QLabel("📋 캡처된 카드")
+        title = QLabel("캡처된 카드")
         title.setStyleSheet("""
             QLabel {
-                color: rgba(0, 240, 255, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #3D405B;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 14px;
                 font-weight: bold;
-                letter-spacing: 2px;
+                letter-spacing: 0px;
             }
         """)
         layout.addWidget(title)
@@ -2199,8 +2214,8 @@ class CapturedCardsPanel(QWidget):
         self.capture_count_label = QLabel("0장")
         self.capture_count_label.setStyleSheet("""
             QLabel {
-                color: rgba(255, 230, 0, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #F2CC8F;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
                 font-weight: bold;
                 padding: 0 10px;
@@ -2211,104 +2226,104 @@ class CapturedCardsPanel(QWidget):
         layout.addStretch()
         
         # Manual capture button (small camera icon)
-        manual_btn = QPushButton("📸")
+        manual_btn = QPushButton("캡처")
         manual_btn.setToolTip("수동 캡처 (현재 화면 1장 저장)")
-        manual_btn.setFixedSize(30, 30)
+        manual_btn.setFixedSize(50, 30)
         manual_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         manual_btn.setStyleSheet("""
             QPushButton {
-                background-color: rgba(60, 60, 80, 255);
-                color: #FFFFFF;
-                font-size: 16px;
-                border: 1px solid rgba(100, 100, 120, 255);
-                border-radius: 4px;
+                background-color: #FFFFFF;
+                color: #6B7280;
+                font-size: 10px;
+                font-weight: 600;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+                border: 1px solid #E5DDD5;
+                border-radius: 8px;
             }
             QPushButton:hover {
-                background-color: rgba(80, 80, 100, 255);
-                border: 1px solid rgba(255, 255, 255, 0.5);
+                background-color: #FFF5EE;
+                border: 1px solid #D1C4B8;
+                color: #3D405B;
             }
             QPushButton:pressed {
-                background-color: rgba(100, 100, 120, 255);
+                background-color: #FFE8DB;
             }
         """)
         manual_btn.clicked.connect(lambda: self.scan_manual_requested.emit())
         layout.addWidget(manual_btn)
         
         # File load button (folder icon)
-        load_btn = QPushButton("📂")
+        load_btn = QPushButton("불러오기")
         load_btn.setToolTip("이미지 파일 불러오기")
-        load_btn.setFixedSize(30, 30)
+        load_btn.setFixedSize(60, 30)
         load_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         load_btn.setStyleSheet("""
             QPushButton {
-                background-color: rgba(60, 60, 80, 255);
-                color: #FFFFFF;
-                font-size: 16px;
-                border: 1px solid rgba(100, 100, 120, 255);
-                border-radius: 4px;
+                background-color: #FFFFFF;
+                color: #6B7280;
+                font-size: 10px;
+                font-weight: 600;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+                border: 1px solid #E5DDD5;
+                border-radius: 8px;
             }
             QPushButton:hover {
-                background-color: rgba(80, 80, 100, 255);
-                border: 1px solid rgba(255, 255, 255, 0.5);
+                background-color: #FFF5EE;
+                border: 1px solid #D1C4B8;
+                color: #3D405B;
             }
             QPushButton:pressed {
-                background-color: rgba(100, 100, 120, 255);
+                background-color: #FFE8DB;
             }
         """)
         load_btn.clicked.connect(lambda: self.file_load_requested.emit())
         layout.addWidget(load_btn)
         
-        self.scan_button = QPushButton("📷 자동 스캔 시작")
+        self.scan_button = QPushButton("자동 스캔")
         self.scan_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.scan_button.setStyleSheet("""
             QPushButton {
-                background-color: rgba(0, 240, 255, 255);
-                color: rgba(8, 8, 14, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                background-color: #81B29A;
+                color: #FFFFFF;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 11px;
-                font-weight: bold;
-                letter-spacing: 1px;
-                border: 2px solid rgba(0, 240, 255, 255);
-                border-radius: 0px;
+                font-weight: 600;
+                letter-spacing: 0px;
+                border: none;
+                border-radius: 8px;
                 padding: 6px 16px;
             }
             QPushButton:hover {
-                background-color: rgba(255, 0, 229, 255);
-                border: 2px solid rgba(255, 0, 229, 255);
-                color: #FFFFFF;
+                background-color: #71A28A;
             }
             QPushButton:pressed {
-                background-color: rgba(255, 230, 0, 255);
-                border: 2px solid rgba(255, 230, 0, 255);
+                background-color: #61927A;
             }
         """)
         self.scan_button.clicked.connect(self._toggle_scan)
         layout.addWidget(self.scan_button)
         
-        self.analyze_button = QPushButton("🔍 분석")
+        self.analyze_button = QPushButton("분석")
         self.analyze_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.analyze_button.setEnabled(False)
         self.analyze_button.setStyleSheet("""
             QPushButton {
-                background-color: rgba(255, 0, 229, 255);
+                background-color: #E07A5F;
                 color: #FFFFFF;
-                font-family: 'Consolas', 'Courier New', monospace;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 11px;
-                font-weight: bold;
-                letter-spacing: 1px;
-                border: 2px solid rgba(255, 0, 229, 255);
-                border-radius: 0px;
+                font-weight: 600;
+                letter-spacing: 0px;
+                border: none;
+                border-radius: 8px;
                 padding: 6px 16px;
             }
             QPushButton:hover {
-                background-color: rgba(255, 230, 0, 255);
-                border: 2px solid rgba(255, 230, 0, 255);
-                color: rgba(8, 8, 14, 255);
+                background-color: #D16A4F;
             }
             QPushButton:disabled {
-                background-color: rgba(80, 80, 100, 255);
-                border: 2px solid rgba(80, 80, 100, 255);
-                color: rgba(150, 150, 150, 255);
+                background-color: #D1C4B8;
+                color: #9CA3AF;
             }
         """)
         self.analyze_button.clicked.connect(self._on_analyze_clicked)
@@ -2320,22 +2335,23 @@ class CapturedCardsPanel(QWidget):
         section = QFrame()
         section.setStyleSheet("""
             QFrame {
-                background-color: rgba(18, 18, 28, 245);
-                border-top: 1px solid rgba(0, 240, 255, 0.3);
+                background-color: #F5EDE6;
+                border-top: 1px solid #E5DDD5;
                 padding: 8px;
             }
         """)
         
         layout = QVBoxLayout(section)
-        layout.setContentsMargins(12, 8, 12, 8)
-        layout.setSpacing(6)
+        layout.setContentsMargins(12, 10, 12, 10)
+        layout.setSpacing(8)
         
         prompt_label = QLabel("AI 프롬프트 (선택사항)")
         prompt_label.setStyleSheet("""
             QLabel {
-                color: rgba(184, 184, 208, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
-                font-size: 10px;
+                color: #3D405B;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+                font-size: 13px;
+                font-weight: 500;
             }
         """)
         layout.addWidget(prompt_label)
@@ -2345,19 +2361,19 @@ class CapturedCardsPanel(QWidget):
         self.prompt_input.setPlaceholderText("예: 어그로 덱 추천해줘, 드루이드 덱으로 만들어줘...")
         self.prompt_input.setStyleSheet("""
             QLineEdit {
-                background-color: rgba(30, 30, 45, 255);
-                color: rgba(255, 255, 255, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
-                font-size: 11px;
-                border: 2px solid rgba(0, 240, 255, 0.4);
-                border-radius: 4px;
-                padding: 8px;
+                background-color: #FFFFFF;
+                color: #3D405B;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+                font-size: 13px;
+                border: 1px solid #E5DDD5;
+                border-radius: 6px;
+                padding: 10px 12px;
             }
             QLineEdit:focus {
-                border: 2px solid rgba(0, 240, 255, 0.8);
+                border: 2px solid #E07A5F;
             }
             QLineEdit::placeholder {
-                color: rgba(120, 120, 140, 255);
+                color: #9CA3AF;
             }
         """)
         layout.addWidget(self.prompt_input)
@@ -2367,49 +2383,46 @@ class CapturedCardsPanel(QWidget):
     def set_analyzing_state(self, is_analyzing: bool) -> None:
         """Set UI state during analysis."""
         if is_analyzing:
-            self.analyze_button.setText("⏳ 분석 중...")
+            self.analyze_button.setText("분석 중...")
             self.analyze_button.setEnabled(False)
             self.scan_button.setEnabled(False)
             # Change style to indicate loading
             self.analyze_button.setStyleSheet("""
                 QPushButton {
-                    background-color: rgba(100, 100, 120, 255);
+                    background-color: #D1C4B8;
                     color: #FFFFFF;
-                    font-family: 'Consolas', 'Courier New', monospace;
+                    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                     font-size: 11px;
-                    font-weight: bold;
-                    letter-spacing: 1px;
-                    border: 2px solid rgba(100, 100, 120, 255);
-                    border-radius: 0px;
+                    font-weight: 600;
+                    letter-spacing: 0px;
+                    border: none;
+                    border-radius: 8px;
                     padding: 6px 16px;
                 }
             """)
         else:
-            self.analyze_button.setText("🔍 분석")
+            self.analyze_button.setText("분석")
             self.analyze_button.setEnabled(True)
             self.scan_button.setEnabled(True)
             # Restore original style
             self.analyze_button.setStyleSheet("""
                 QPushButton {
-                    background-color: rgba(255, 0, 229, 255);
+                    background-color: #E07A5F;
                     color: #FFFFFF;
-                    font-family: 'Consolas', 'Courier New', monospace;
+                    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                     font-size: 11px;
-                    font-weight: bold;
-                    letter-spacing: 1px;
-                    border: 2px solid rgba(255, 0, 229, 255);
-                    border-radius: 0px;
+                    font-weight: 600;
+                    letter-spacing: 0px;
+                    border: none;
+                    border-radius: 8px;
                     padding: 6px 16px;
                 }
                 QPushButton:hover {
-                    background-color: rgba(255, 230, 0, 255);
-                    border: 2px solid rgba(255, 230, 0, 255);
-                    color: rgba(8, 8, 14, 255);
+                    background-color: #D16A4F;
                 }
                 QPushButton:disabled {
-                    background-color: rgba(80, 80, 100, 255);
-                    border: 2px solid rgba(80, 80, 100, 255);
-                    color: rgba(150, 150, 150, 255);
+                    background-color: #D1C4B8;
+                    color: #9CA3AF;
                 }
             """)
 
@@ -2429,22 +2442,21 @@ class CapturedCardsPanel(QWidget):
     def start_scanning(self) -> None:
         """Start auto-scanning mode."""
         self.is_scanning = True
-        self.scan_button.setText("⏹ 스캔 중지")
+        self.scan_button.setText("중지")
         self.scan_button.setStyleSheet("""
             QPushButton {
-                background-color: rgba(255, 100, 100, 255);
+                background-color: #E07A5F;
                 color: #FFFFFF;
-                font-family: 'Consolas', 'Courier New', monospace;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 11px;
-                font-weight: bold;
-                letter-spacing: 1px;
-                border: 2px solid rgba(255, 100, 100, 255);
-                border-radius: 0px;
+                font-weight: 600;
+                letter-spacing: 0px;
+                border: none;
+                border-radius: 8px;
                 padding: 6px 16px;
             }
             QPushButton:hover {
-                background-color: rgba(255, 50, 50, 255);
-                border: 2px solid rgba(255, 50, 50, 255);
+                background-color: #D16A4F;
             }
         """)
         self.scan_start_requested.emit()
@@ -2452,23 +2464,21 @@ class CapturedCardsPanel(QWidget):
     def stop_scanning(self) -> None:
         """Stop auto-scanning mode."""
         self.is_scanning = False
-        self.scan_button.setText("📷 자동 스캔 시작")
+        self.scan_button.setText("자동 스캔")
         self.scan_button.setStyleSheet("""
             QPushButton {
-                background-color: rgba(0, 240, 255, 255);
-                color: rgba(8, 8, 14, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                background-color: #81B29A;
+                color: #FFFFFF;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 11px;
-                font-weight: bold;
-                letter-spacing: 1px;
-                border: 2px solid rgba(0, 240, 255, 255);
-                border-radius: 0px;
+                font-weight: 600;
+                letter-spacing: 0px;
+                border: none;
+                border-radius: 8px;
                 padding: 6px 16px;
             }
             QPushButton:hover {
-                background-color: rgba(255, 0, 229, 255);
-                border: 2px solid rgba(255, 0, 229, 255);
-                color: #FFFFFF;
+                background-color: #71A28A;
             }
         """)
         self.scan_stop_requested.emit()
@@ -2522,12 +2532,12 @@ class CapturedCardsPanel(QWidget):
             
             container.setStyleSheet("""
                 QPushButton {
-                    border: 1px solid rgba(0, 240, 255, 0.3);
-                    border-radius: 6px;
-                    background-color: #000;
+                    border: 1px solid #E5DDD5;
+                    border-radius: 8px;
+                    background-color: #FFFFFF;
                 }
                 QPushButton:hover {
-                    border: 2px solid rgba(0, 240, 255, 0.8);
+                    border: 2px solid #E07A5F;
                 }
             """)
             
@@ -2547,8 +2557,8 @@ class CapturedCardsPanel(QWidget):
             badge.setFixedSize(24, 20)
             badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
             badge.setStyleSheet("""
-                background-color: rgba(0, 0, 0, 180);
-                color: #00f0ff;
+                background-color: #E07A5F;
+                color: #FFFFFF;
                 border-radius: 3px;
                 font-weight: bold;
                 font-size: 10px;
@@ -2562,16 +2572,16 @@ class CapturedCardsPanel(QWidget):
             del_btn.setCursor(Qt.CursorShape.PointingHandCursor)
             del_btn.setStyleSheet("""
                 QPushButton {
-                    background-color: rgba(0, 0, 0, 150);
-                    color: #ff5555;
+                    background-color: #FFFFFF;
+                    color: #E07A5F;
                     border-radius: 10px;
                     font-weight: bold;
                     font-size: 10px;
-                    border: none;
+                    border: 1px solid #E5DDD5;
                 }
                 QPushButton:hover {
-                    background-color: rgba(255, 50, 50, 200);
-                    color: white;
+                    background-color: #E07A5F;
+                    color: #FFFFFF;
                 }
             """)
             del_btn.clicked.connect(lambda checked=False, idx=index: self.image_remove_requested.emit(idx))
@@ -2618,7 +2628,7 @@ class CapturedCardsPanel(QWidget):
         # Scale to fit screen if needed (max 800x600 for now)
         scaled = pixmap.scaled(800, 600, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
         label.setPixmap(scaled)
-        label.setStyleSheet("border: 2px solid #00f0ff; border-radius: 4px;")
+        label.setStyleSheet("border: 2px solid #E07A5F; border-radius: 8px;")
         layout.addWidget(label)
         
         # Click to close
@@ -2631,10 +2641,12 @@ class CapturedCardsPanel(QWidget):
         
         close_btn = QPushButton("닫기")
         close_btn.setStyleSheet("""
-            background-color: rgba(0, 0, 0, 200);
-            color: white;
+            background-color: #E07A5F;
+            color: #FFFFFF;
             padding: 8px;
             border: none;
+            border-radius: 8px;
+            font-weight: 600;
         """)
         close_btn.clicked.connect(dialog.accept)
         layout.addWidget(close_btn)
@@ -2692,14 +2704,14 @@ class CapturedCardsPanel(QWidget):
         card_widget.setCursor(Qt.CursorShape.PointingHandCursor)
         card_widget.setStyleSheet("""
             QFrame {
-                background-color: rgba(18, 18, 28, 245);
-                border: 2px solid rgba(0, 240, 255, 0.3);
-                border-radius: 0px;
+                background-color: #FFFFFF;
+                border: 1px solid #E5DDD5;
+                border-radius: 12px;
                 padding: 10px;
             }
             QFrame:hover {
-                background-color: rgba(28, 28, 38, 255);
-                border: 2px solid rgba(0, 240, 255, 0.8);
+                background-color: #FFF5EE;
+                border: 1px solid #E07A5F;
             }
         """)
         
@@ -2711,10 +2723,10 @@ class CapturedCardsPanel(QWidget):
         name_label = QLabel(card_data.get("name", "Unknown"))
         name_label.setStyleSheet("""
             QLabel {
-                color: rgba(255, 255, 255, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #3D405B;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
-                font-weight: bold;
+                font-weight: 600;
                 background-color: transparent;
                 border: none;
             }
@@ -2726,13 +2738,13 @@ class CapturedCardsPanel(QWidget):
         quantity_label = QLabel(f"{quantity}x")
         quantity_label.setStyleSheet("""
             QLabel {
-                color: rgba(255, 0, 229, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #E07A5F;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 11px;
                 font-weight: bold;
-                background-color: rgba(255, 0, 229, 0.2);
-                border: 1px solid rgba(255, 0, 229, 0.6);
-                border-radius: 0px;
+                background-color: #FFE8DB;
+                border: 1px solid #E07A5F;
+                border-radius: 8px;
                 padding: 4px 8px;
             }
         """)
@@ -2745,8 +2757,8 @@ class CapturedCardsPanel(QWidget):
         page_label = QLabel(f"Page {page_number}")
         page_label.setStyleSheet("""
             QLabel {
-                color: rgba(184, 184, 208, 255);
-                font-family: 'Consolas', 'Courier New', monospace;
+                color: #9CA3AF;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 10px;
                 background-color: transparent;
                 border: none;
@@ -2790,32 +2802,35 @@ class HistoryDialog(QDialog):
         
         self.setStyleSheet("""
             QDialog {
-                background-color: #1a1a24;
-                color: white;
+                background-color: #FDF8F3;
+                color: #3D405B;
             }
             QListWidget {
-                background-color: #252530;
-                color: #e0e0e0;
-                border: 1px solid #444;
-                font-family: 'Consolas', sans-serif;
+                background-color: #FFFFFF;
+                color: #3D405B;
+                border: 1px solid #E5DDD5;
+                border-radius: 12px;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
                 font-size: 12px;
             }
             QListWidget::item {
                 padding: 8px;
-                border-bottom: 1px solid #333;
+                border-bottom: 1px solid #E5DDD5;
             }
             QListWidget::item:selected {
-                background-color: #3d3d5c;
-                color: white;
+                background-color: #FFE8DB;
+                color: #3D405B;
             }
             QPushButton {
-                background-color: #444;
-                color: white;
+                background-color: #E07A5F;
+                color: #FFFFFF;
                 padding: 8px;
-                border-radius: 4px;
+                border-radius: 8px;
+                border: none;
+                font-weight: 600;
             }
             QPushButton:hover {
-                background-color: #555;
+                background-color: #D16A4F;
             }
         """)
         
@@ -2827,7 +2842,7 @@ class HistoryDialog(QDialog):
         btn_layout = QHBoxLayout()
         load_btn = QPushButton("불러오기")
         load_btn.clicked.connect(self._on_load)
-        load_btn.setStyleSheet("background-color: #00aaff; font-weight: bold;")
+        load_btn.setStyleSheet("background-color: #81B29A; font-weight: bold;")
         
         cancel_btn = QPushButton("취소")
         cancel_btn.clicked.connect(self.reject)
@@ -2856,7 +2871,7 @@ class HistoryDialog(QDialog):
             except:
                 display = name
                 
-            item = QListWidgetItem(f"📄 {display}")
+            item = QListWidgetItem(f"{display}")
             item.setData(Qt.ItemDataRole.UserRole, str(f))
             self.list_widget.addItem(item)
             
